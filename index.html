@@ -185,7 +185,7 @@
       <p class="sub">ฐานข้อมูลของเหลวยานยนต์ (น้ำมันเครื่อง · น้ำมันเกียร์ · น้ำมันเฟืองท้าย/ชุดขับเคลื่อน) เชื่อมโครงสร้าง World Vehicle Database</p>
     </div>
     <div class="badge-row">
-      <span class="badge" id="buildBadge">Build v2.1</span>
+      <span class="badge" id="buildBadge">Build v3.1</span>
       <span class="badge" id="countBadge">0 รายการ</span>
       <button class="btn btn-sm" onclick="refreshAppVersion()">รีเฟรชเวอร์ชัน</button>
       <button class="btn btn-primary btn-sm" onclick="openModal('addModal')">+ เพิ่มรุ่นรถ</button>
@@ -242,7 +242,7 @@
       <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
         <button class="btn btn-sm" onclick="resetFilters()">ล้างตัวกรอง</button>
         <button class="btn btn-sm" onclick="openModal('catalogModal')">ตารางไฟล์แหล่งข้อมูล (README_2.md)</button>
-        <button class="btn btn-sm" onclick="restoreDefaultData()">คืนค่าข้อมูลเริ่มต้น</button>
+        <button class="btn btn-sm" onclick="restoreDefaultData(true)">คืนค่าข้อมูลเริ่มต้น</button>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
         <span class="meta" id="resultSummary"></span>
@@ -370,8 +370,8 @@
 </div>
 
 <script>
-const STORAGE_KEY = "autofluid_global_db_v2_1";
-const BUILD_VERSION = "v2.1 · 2026-12-04";
+const STORAGE_KEY = "autofluid_global_db_v3_1";
+const BUILD_VERSION = "v3.1 · 2026-12-04";
 
 const README2_CATALOG = [{"file": "1_brands.csv", "rows": 1087, "scope": "Global brands, country, founding year"}, {"file": "2_models_by_year.csv", "rows": 33921, "scope": "Make x Model x Year x Vehicle_Type x Body_Style (1990-2027)"}, {"file": "3_models_global_wikidata.csv", "rows": 9987, "scope": "Global models with production period, category, country"}, {"file": "4_engines_by_model_year.csv", "rows": 35590, "scope": "Displacement, cylinders, turbo, fuel, transmission, drivetrain"}, {"file": "5_models_eu_asia.csv", "rows": 5139, "scope": "European & Asian models with production years"}, {"file": "6_trucks_buses_motorcycles.csv", "rows": 12189, "scope": "Trucks, buses, and motorcycles worldwide"}, {"file": "7_engine_variants.csv", "rows": 24575, "scope": "Engine code, displacement, cylinders, fuel, turbo, power per generation"}, {"file": "10_vin_wmi_codes.csv", "rows": 9027, "scope": "First 3 VIN chars -> manufacturer, country, vehicle type"}, {"file": "12_ev_hybrid_models.csv", "rows": 3882, "scope": "EV, hybrid, and fuel-cell models by year and engine"}, {"file": "13_eu_variants_registrations.csv", "rows": 169329, "scope": "Official EU registrations (2010-2025), cc, kW/hp, fuel, Fuel_Mode"}, {"file": "14_canada_vehicles.csv", "rows": 25988, "scope": "Canadian market (1995-2026) model/year/displacement/transmission/fuel/EV range"}, {"file": "db/vehicle_variants.csv", "rows": 22531, "scope": "Variant table with verified & notes columns"}, {"file": "db/variant_config_link.csv", "rows": 56774, "scope": "Bridge linking variants to vehicle_configs"}];
 const DEFAULT_VEHICLES = [{"id": "toy-innova-1tr-2tr", "region": "JP", "make": "Toyota", "model": "Innova", "generation": "Gen 1 / 140 (2.0 1TR-FE / 2.7 2TR-FE เบนซิน)", "years": "2004 - 2023", "engine": "1TR-FE 2.0L / 2TR-FE 2.7L เบนซิน", "transmission": "5MT / 6MT / 4AT / 6AT", "drivetrain": "RWD", "engineOilSpec": "0W-20 / 5W-30 (API SP / ILSAC GF-6A)", "engineOilCap": "5.6 L (รวมกรอง)", "gearOilSpec": "MT: 75W-90 GL-4/GL-5 | AT: Toyota ATF WS (หรือ Type T-IV รุ่นเก่า)", "gearOilCap": "MT ~2.6-2.7 L / AT ~8.5 L", "diffOilSpec": "เฟืองท้าย GL-5 (75W-85 / 75W-90)", "diffOilCap": "~3.0 L", "sourceRef": "README_2.md (2_models_by_year.csv, 7_engine_variants.csv)", "verified": "N", "notes": "ตรวจสอบรหัสเกียร์ (MT/AT) และปีผลิตก่อนเติม ควรตรวจสอบระดับตามขั้นตอนคู่มือผู้ผลิต"}, {"id": "toy-innova-2gd-1gd", "region": "JP", "make": "Toyota", "model": "Innova", "generation": "140 Crysta (2.4 2GD-FTV / 2.8 1GD-FTV ดีเซล)", "years": "2015 - 2026", "engine": "2GD-FTV 2.4L / 1GD-FTV 2.8L ดีเซลเทอร์โบ", "transmission": "5MT / 6MT / 6AT", "drivetrain": "RWD", "engineOilSpec": "5W-30 / 10W-30 (API CJ-4 / CK-4 หรือ ACEA C2 ตามระบบไอเสีย)", "engineOilCap": "~7.5 L (รวมกรอง)", "gearOilSpec": "MT: 75W-90 GL-4/GL-5 | 6AT: Toyota ATF WS", "gearOilCap": "MT ~2.6-2.7 L / 6AT ~9.5 L", "diffOilSpec": "เฟืองท้าย GL-5 (75W-85 / 75W-90)", "diffOilCap": "~3.0 L", "sourceRef": "README_2.md (2_models_by_year.csv, 13_eu_variants_registrations.csv)", "verified": "N", "notes": "เลือกเกรดน้ำมันเครื่องให้ตรงกับมาตรฐานระบบบำบัดไอเสียของรถแต่ละสเปก"}, {"id": "toy-innova-zenix-hev", "region": "JP", "make": "Toyota", "model": "Innova", "generation": "Zenix / HyCross AG10 (2.0 เบนซิน & 2.0 Hybrid)", "years": "2022 - 2026", "engine": "M20A-FKS 2.0L เบนซิน / M20A-FXS 2.0L Hybrid", "transmission": "CVT / e-CVT (P710 / P810)", "drivetrain": "FWD", "engineOilSpec": "0W-16 / 0W-20 (API SP / ILSAC GF-6A/GF-6B)", "engineOilCap": "~4.2 - 4.6 L", "gearOilSpec": "CVT: Toyota CVT Fluid FE | Hybrid e-CVT: Toyota e-Transaxle Fluid TE", "gearOilCap": "e-CVT ~3.7 L", "diffOilSpec": "รวมในชุดเกียร์ Transaxle (FWD)", "diffOilCap": "รวมในชุดเกียร์", "sourceRef": "README_2.md (12_ev_hybrid_models.csv, 13_eu_variants_registrations.csv)", "verified": "N", "notes": "รุ่น Hybrid ใช้ e-Transaxle Fluid เฉพาะทาง ห้ามใช้ ATF ทั่วไป"}, {"id": "toy-hilux-travo-28", "region": "JP", "make": "Toyota", "model": "Hilux", "generation": "Hilux Travo 2.8 1GD-FTV (4TREX / Overland / Prerunner)", "years": "2025 - 2026", "engine": "1GD-FTV 2.8L ดีเซลเทอร์โบ", "transmission": "6AT / 6MT", "drivetrain": "2WD / 4WD (4TREX)", "engineOilSpec": "5W-30 (API CK-4 / ACEA C2 ตามสเปกผู้ผลิต)", "engineOilCap": "~7.5 L", "gearOilSpec": "6AT: Toyota ATF WS | 6MT: 75W-90 GL-4/GL-5", "gearOilCap": "6AT ~9.5 L / 6MT ~2.7 L", "diffOilSpec": "เฟืองท้าย GL-5 + เฟืองหน้า/ทรานสเฟอร์ (รุ่น 4TREX)", "diffOilCap": "ตรวจสอบตามเพลาและทรานสเฟอร์", "sourceRef": "README_2.md (2_models_by_year.csv, 4_engines_by_model_year.csv)", "verified": "N", "notes": "ตรวจสอบรหัสเกรดและจุดเติม/เช็กระดับของเหลวแยกตามรุ่นย่อย 2WD และ 4TREX"}, {"id": "toy-hilux-travo-24", "region": "JP", "make": "Toyota", "model": "Hilux", "generation": "Hilux Travo 2.4 2GD-FTV (Z Edition / Standard Cab)", "years": "2025 - 2026", "engine": "2GD-FTV 2.4L ดีเซลเทอร์โบ", "transmission": "6AT / 5MT / 6MT", "drivetrain": "2WD / 4WD", "engineOilSpec": "5W-30 / 10W-30 (ตามสเปกเครื่องยนต์และระบบไอเสีย)", "engineOilCap": "~7.5 L", "gearOilSpec": "AT: ATF WS | MT: 75W-90", "gearOilCap": "ตรวจสอบตามรุ่นเกียร์", "diffOilSpec": "เฟืองท้าย GL-5 (75W-85 / 75W-90)", "diffOilCap": "ตรวจสอบตามเพลา", "sourceRef": "README_2.md (2_models_by_year.csv, 4_engines_by_model_year.csv)", "verified": "N", "notes": "อ้างอิงคู่มือประจำปีผลิตและสเปกระบบบำบัดไอเสียก่อนเปลี่ยนถ่าย"}, {"id": "toy-hilux-travo-e-bev", "region": "JP", "make": "Toyota", "model": "Hilux", "generation": "Hilux Travo-e BEV (Dual Motor 4TREX)", "years": "2025 - 2026", "engine": "มอเตอร์ไฟฟ้าคู่หน้า-หลัง (BEV)", "transmission": "เกียร์ทดรอบเดี่ยว (Single-Speed Reduction)", "drivetrain": "AWD / 4TREX (BEV)", "engineOilSpec": "ไม่มีน้ำมันเครื่อง (BEV)", "engineOilCap": "0 L", "gearOilSpec": "น้ำมันเกียร์ทดรอบ / ชุดขับเคลื่อนไฟฟ้าเฉพาะผู้ผลิต", "gearOilCap": "ตรวจสอบตามคู่มือผู้ผลิต", "diffOilSpec": "น้ำมันชุดเฟืองทดรอบหน้า-หลัง (e-Axle)", "diffOilCap": "ตรวจสอบตามคู่มือผู้ผลิต", "sourceRef": "README_2.md (12_ev_hybrid_models.csv)", "verified": "N", "notes": "รถไฟฟ้าล้วน ใช้น้ำมันหล่อลื่นชุดขับเคลื่อนไฟฟ้าตามสเปกผู้ผลิตเท่านั้น"}, {"id": "toy-corolla-altis-16-18-hev", "region": "JP", "make": "Toyota", "model": "Corolla Altis", "generation": "AE111 / Gen 9-12 & Hybrid (1.6 / 1.8 / 1.8 Hybrid)", "years": "1995 - 2026", "engine": "4A-FE / 1ZZ-FE / 2ZR-FE / 2ZR-FXE Hybrid", "transmission": "MT / 4AT / Super CVT-i / e-CVT", "drivetrain": "FWD", "engineOilSpec": "0W-20 / 5W-30 (API SP / ILSAC GF-6A)", "engineOilCap": "~3.7 - 4.2 L", "gearOilSpec": "CVT: CVT Fluid FE | e-CVT: e-Transaxle Fluid | AT: ATF WS / T-IV", "gearOilCap": "ตรวจสอบตามรุ่นเกียร์", "diffOilSpec": "รวมในชุดเกียร์ Transaxle (FWD)", "diffOilCap": "รวมในชุดเกียร์", "sourceRef": "README_2.md (7_engine_variants.csv, 12_ev_hybrid_models.csv)", "verified": "N", "notes": "แยกสเปกตามรหัสเกียร์ (4AT, Super CVT-i, e-CVT) และปีผลิต"}, {"id": "toy-camry-20-25-hev", "region": "JP", "make": "Toyota", "model": "Camry", "generation": "XV20 - XV80 (2.0 / 2.4 / 2.5 / 2.5 Hybrid)", "years": "1996 - 2026", "engine": "5S-FE / 2AZ-FE / 6AR-FSE / A25A-FKS / A25A-FXS Hybrid", "transmission": "4AT / 5AT / 6AT / 8AT / e-CVT", "drivetrain": "FWD", "engineOilSpec": "0W-16 / 0W-20 / 5W-30 (API SP / ILSAC GF-6A/GF-6B)", "engineOilCap": "~4.2 - 4.8 L", "gearOilSpec": "6AT/8AT: ATF WS | e-CVT: e-Transaxle Fluid", "gearOilCap": "ตรวจสอบตามรหัสเกียร์", "diffOilSpec": "รวมในชุดเกียร์ Transaxle (FWD)", "diffOilCap": "รวมในชุดเกียร์", "sourceRef": "README_2.md (4_engines_by_model_year.csv, 12_ev_hybrid_models.csv)", "verified": "N", "notes": "รุ่น Hybrid ยุคใหม่แนะนำ 0W-16 หรือ 0W-20 ตามคู่มือแต่ละตลาด"}, {"id": "toy-fortuner-24-27-28", "region": "JP", "make": "Toyota", "model": "Fortuner", "generation": "AN50 / AN150 / AN160 (2.7 เบนซิน / 2.4 & 2.8 ดีเซล)", "years": "2005 - 2026", "engine": "2TR-FE / 2KD-FTV / 1KD-FTV / 2GD-FTV / 1GD-FTV", "transmission": "4AT / 5AT / 6AT / 5MT / 6MT", "drivetrain": "2WD / 4WD", "engineOilSpec": "ดีเซล 5W-30 / 10W-30 | เบนซิน 0W-20 / 5W-30", "engineOilCap": "ดีเซล ~7.0-7.9 L / เบนซิน ~5.6 L", "gearOilSpec": "AT: ATF WS / Type T-IV | MT: 75W-90", "gearOilCap": "ตรวจสอบตามรุ่นเกียร์", "diffOilSpec": "เฟืองท้าย GL-5 + เฟืองหน้า/ทรานสเฟอร์ (รุ่น 4WD)", "diffOilCap": "ตรวจสอบตามเพลาและทรานสเฟอร์", "sourceRef": "README_2.md (2_models_by_year.csv, 4_engines_by_model_year.csv)", "verified": "N", "notes": "รุ่น 4WD ต้องตรวจเช็กของเหลวทั้งเฟืองหน้า เฟืองหลัง และชุดทรานสเฟอร์"}, {"id": "suz-carry-da52-da65-da16t", "region": "JP", "make": "Suzuki", "model": "Carry", "generation": "DA52 / DA62 / DA63T / DA65T / DA16T (K6A / R06A / 1.5)", "years": "1995 - 2026", "engine": "K6A 0.66L / R06A 0.66L / K15B 1.5L เบนซิน", "transmission": "5MT / AGS (AMT)", "drivetrain": "2WD / 4WD", "engineOilSpec": "5W-30 (API SP / ILSAC GF-6A)", "engineOilCap": "~2.6 - 3.8 L (ตามเครื่องและตัวถัง)", "gearOilSpec": "น้ำมันเกียร์ธรรมดา (GL-4 / GL-5 ตามปีผลิตและคู่มือ)", "gearOilCap": "~2.0 - 2.6 L", "diffOilSpec": "น้ำมันเฟืองท้าย / ทรานสเฟอร์ GL-5 (75W-80 / 75W-90)", "diffOilCap": "~1.0 - 1.8 L (ตามระบบขับเคลื่อน)", "sourceRef": "README_2.md (2_models_by_year.csv, 5_models_eu_asia.csv)", "verified": "N", "notes": "ความจุน้ำมันเครื่องรุ่นเล็กค่อนข้างน้อยและใช้งานบรรทุกหนักบ่อย ควรตรวจเช็กความหนืดและระยะเปลี่ยนถ่ายให้เหมาะสม"}, {"id": "suz-swift-12-10t", "region": "JP", "make": "Suzuki", "model": "Swift", "generation": "ZC72S / ZC83S / ZC33S (1.2 Dualjet / 1.0 Boosterjet / 1.4 Sport)", "years": "2010 - 2026", "engine": "K12M / K12C / K10C / K14C Turbo", "transmission": "CVT / 6AT / 5MT / 6MT", "drivetrain": "FWD / AWD", "engineOilSpec": "0W-20 / 5W-30 (API SP / ILSAC GF-6A)", "engineOilCap": "~3.1 - 3.7 L", "gearOilSpec": "CVT: Suzuki CVT Green 2 / CVT Fluid | MT: 75W-80 / 75W-90 GL-4", "gearOilCap": "ตรวจสอบตามรุ่นเกียร์", "diffOilSpec": "รวมในชุดเกียร์ Transaxle (หรือเฟืองท้าย AWD หากมี)", "diffOilCap": "ตรวจสอบตามระบบขับเคลื่อน", "sourceRef": "README_2.md (7_engine_variants.csv, 13_eu_variants_registrations.csv)", "verified": "N", "notes": "แยกสเปกระหว่างรุ่น CVT และเกียร์ธรรมดา/Boosterjet"}, {"id": "suz-ertiga-xl7-15", "region": "JP", "make": "Suzuki", "model": "Ertiga / XL7", "generation": "Gen 1 - Gen 2 & Smart Hybrid (1.4 / 1.5 K15B)", "years": "2012 - 2026", "engine": "K14B 1.4L / K15B 1.5L เบนซิน & Mild Hybrid", "transmission": "4AT / 5MT", "drivetrain": "FWD", "engineOilSpec": "0W-20 / 5W-30 (API SP / ILSAC GF-6A)", "engineOilCap": "~3.1 - 3.7 L", "gearOilSpec": "4AT: Suzuki ATF AW-1 / ATF 3317 | MT: 75W-80 GL-4", "gearOilCap": "ตรวจสอบตามรุ่นเกียร์", "diffOilSpec": "รวมในชุดเกียร์ Transaxle (FWD)", "diffOilCap": "รวมในชุดเกียร์", "sourceRef": "README_2.md (2_models_by_year.csv, 5_models_eu_asia.csv)", "verified": "N", "notes": "ตรวจสอบเกรด ATF ให้ตรงตามรหัสเกียร์อัตโนมัติของแต่ละปีผลิต"}, {"id": "suz-jimny-jb43-jb74", "region": "JP", "make": "Suzuki", "model": "Jimny", "generation": "JB23 / JB43 / JB74 (0.66 / 1.3 / 1.5 K15B)", "years": "1998 - 2026", "engine": "M13A 1.3L / K15B 1.5L เบนซิน", "transmission": "5MT / 4AT", "drivetrain": "Part-time 4WD", "engineOilSpec": "0W-20 / 5W-30 (API SP / ILSAC GF-6A)", "engineOilCap": "~4.0 - 4.3 L", "gearOilSpec": "MT: 75W-80 / 75W-90 GL-4 | 4AT: ATF สเปกผู้ผลิต", "gearOilCap": "ตรวจสอบตามรุ่นเกียร์", "diffOilSpec": "เฟืองหน้า + เฟืองหลัง + ทรานสเฟอร์ GL-5 (75W-80 / 75W-90)", "diffOilCap": "ตรวจสอบครบ 3 จุด (หน้า/หลัง/ทรานสเฟอร์)", "sourceRef": "README_2.md (2_models_by_year.csv, 13_eu_variants_registrations.csv)", "verified": "N", "notes": "รถขับเคลื่อน 4 ล้อแบบคานแข็ง ควรตรวจเช็กน้ำมันเฟืองหน้า เฟืองหลัง และทรานสเฟอร์ทุกครั้งที่เซอร์วิสระบบขับเคลื่อน"}, {"id": "hon-civic-fe-ehev", "region": "JP", "make": "Honda", "model": "Civic", "generation": "EG / EK / FD / FB / FC / FE & e:HEV (1.5 Turbo / 1.8 / 2.0 e:HEV)", "years": "1995 - 2026", "engine": "D16 / K20 / R18 / L15B7 Turbo / 2.0 e:HEV", "transmission": "CVT / e-CVT / 5AT / MT", "drivetrain": "FWD", "engineOilSpec": "0W-20 (API SP / ILSAC GF-6A) หรือตามคู่มือรุ่นเก่า", "engineOilCap": "~3.5 - 4.1 L", "gearOilSpec": "CVT: Honda HCF-2 | e-CVT: Honda e-Fluid / ATF DW-1 (ตามคู่มือ)", "gearOilCap": "ตรวจสอบตามรุ่นเกียร์", "diffOilSpec": "รวมในชุดเกียร์ Transaxle (FWD)", "diffOilCap": "รวมในชุดเกียร์", "sourceRef": "README_2.md (4_engines_by_model_year.csv, 12_ev_hybrid_models.csv)", "verified": "N", "notes": "เกียร์ CVT ของ Honda ควรใช้น้ำมันเกียร์ CVT ที่ตรงตามสเปกผู้ผลิตโดยเฉพาะ"}, {"id": "hon-city-10t-ehev", "region": "JP", "make": "Honda", "model": "City", "generation": "GN / GM6 / 1.0 Turbo & e:HEV", "years": "1996 - 2026", "engine": "L15Z / P10A 1.0L Turbo / LEB 1.5L e:HEV", "transmission": "CVT / e-CVT / 5AT", "drivetrain": "FWD", "engineOilSpec": "0W-20 (API SP / ILSAC GF-6A)", "engineOilCap": "~3.2 - 3.9 L", "gearOilSpec": "CVT: Honda HCF-2 | e-CVT: Honda e-Fluid (ตามคู่มือ)", "gearOilCap": "ตรวจสอบตามรุ่นเกียร์", "diffOilSpec": "รวมในชุดเกียร์ Transaxle (FWD)", "diffOilCap": "รวมในชุดเกียร์", "sourceRef": "README_2.md (2_models_by_year.csv, 12_ev_hybrid_models.csv)", "verified": "N", "notes": "รุ่นเทอร์โบและไฮบริดควรเปลี่ยนถ่ายน้ำมันเครื่องตามระยะและตรวจสอบสภาพน้ำมันเกียร์สม่ำเสมอ"}, {"id": "hon-crv-15t-20ehev", "region": "JP", "make": "Honda", "model": "CR-V", "generation": "Gen 1 - Gen 6 (2.0 / 2.4 / 1.5 Turbo / 2.0 e:HEV)", "years": "1995 - 2026", "engine": "B20 / K20 / K24 / L15B Turbo / 2.0 e:HEV", "transmission": "CVT / e-CVT / 5AT", "drivetrain": "FWD / AWD", "engineOilSpec": "0W-20 (API SP / ILSAC GF-6A)", "engineOilCap": "~3.8 - 4.7 L", "gearOilSpec": "CVT: HCF-2 | e-CVT: Honda e-Fluid | 5AT: ATF DW-1", "gearOilCap": "ตรวจสอบตามรุ่นเกียร์", "diffOilSpec": "เฟืองท้าย AWD: Honda Dual Pump Fluid II (DPSF-II) รุ่นที่ขับ AWD", "diffOilCap": "~1.1 - 1.3 L (รุ่น AWD)", "sourceRef": "README_2.md (4_engines_by_model_year.csv, 14_canada_vehicles.csv)", "verified": "N", "notes": "รุ่น AWD ใช้ของเหลวเฟืองท้าย DPSF-II เฉพาะทาง ห้ามใช้ GL-5 ทั่วไป"}, {"id": "isu-dmax-19-30-maxforce", "region": "JP", "make": "Isuzu", "model": "D-Max", "generation": "Commonrail / Blue Power 1.9 & 3.0 / MaxForce", "years": "2002 - 2026", "engine": "4JK1 / 4JJ1 / RZ4E 1.9 / 4JJ3 3.0 / MaxForce ดีเซล", "transmission": "5MT / 6MT / 5AT / 6AT", "drivetrain": "2WD / 4WD", "engineOilSpec": "5W-30 / 10W-30 (API CJ-4 / CK-4 หรือ ACEA ตามระบบไอเสีย)", "engineOilCap": "~6.5 - 8.5 L (ตามรุ่นเครื่อง)", "gearOilSpec": "MT: 75W-90 / 80W-90 | AT: Isuzu ATF (Dexron VI / สเปกผู้ผลิต)", "gearOilCap": "ตรวจสอบตามรุ่นเกียร์", "diffOilSpec": "เฟืองท้าย GL-5 + เฟืองหน้า/ทรานสเฟอร์ (รุ่น 4WD)", "diffOilCap": "ตรวจสอบตามเพลาและทรานสเฟอร์", "sourceRef": "README_2.md (2_models_by_year.csv, 4_engines_by_model_year.csv)", "verified": "N", "notes": "ตรวจสอบสเปกน้ำมันเครื่องให้สอดคล้องกับระบบกรองเขม่า/ไอเสียของแต่ละปีผลิต"}, {"id": "mit-triton-4d56-4n15-4n16", "region": "JP", "make": "Mitsubishi", "model": "Triton", "generation": "Strada / Triton 4D56 / 4N15 / 4N16", "years": "1996 - 2026", "engine": "4D56 / 4N15 2.4L / 4N16 ดีเซลเทอร์โบ", "transmission": "5MT / 6MT / 5AT / 6AT", "drivetrain": "2WD / 4WD (Easy Select / Super Select)", "engineOilSpec": "5W-30 / 10W-30 (API CJ-4 / CK-4 หรือ ACEA ตามคู่มือ)", "engineOilCap": "~6.3 - 8.0 L", "gearOilSpec": "AT: DiaQueen ATF MA1 / SP-III/IV (ตามรหัสเกียร์) | MT: 75W-80 / 75W-90 GL-4", "gearOilCap": "ตรวจสอบตามรุ่นเกียร์", "diffOilSpec": "เฟืองท้าย GL-5 + เฟืองหน้า/ทรานสเฟอร์ (รุ่น 4WD)", "diffOilCap": "ตรวจสอบตามเพลาและทรานสเฟอร์", "sourceRef": "README_2.md (2_models_by_year.csv, 7_engine_variants.csv)", "verified": "N", "notes": "แยกสเปกเกียร์อัตโนมัติและทรานสเฟอร์ตามรุ่นปีและระบบขับเคลื่อน"}, {"id": "for-ranger-t6-nextgen", "region": "US", "make": "Ford", "model": "Ranger", "generation": "T6 / Next-Gen 2.0 Turbo / Bi-Turbo / Raptor / 3.0 V6", "years": "1998 - 2026", "engine": "2.2 / 3.2 TDCi / 2.0 EcoBlue / 3.0 V6 EcoBoost & Diesel", "transmission": "5MT / 6MT / 6AT / 10AT", "drivetrain": "2WD / 4WD", "engineOilSpec": "0W-30 / 5W-30 (WSS-M2C950-A / ACEA C2-C3 / API SP ตามรุ่น)", "engineOilCap": "~6.0 - 9.8 L (ตามเครื่องยนต์)", "gearOilSpec": "10AT: Ford Mercon ULV | 6AT: Mercon LV | MT: สเปกผู้ผลิต", "gearOilCap": "ตรวจสอบตามรุ่นเกียร์", "diffOilSpec": "เฟืองท้าย + เฟืองหน้า + ทรานสเฟอร์ (GL-5 / สเปก Ford)", "diffOilCap": "ตรวจสอบตามเพลาและทรานสเฟอร์", "sourceRef": "README_2.md (2_models_by_year.csv, 4_engines_by_model_year.csv, 14_canada_vehicles.csv)", "verified": "N", "notes": "เกียร์ 10AT ของ Ford ใช้ Mercon ULV โดยเฉพาะ ควรตรวจสอบรหัสก่อนเติม"}, {"id": "mer-c-e-glc-2026", "region": "EU", "make": "Mercedes-Benz", "model": "C-Class / E-Class / GLC", "generation": "W202-W206 / W210-W214 / X253-X254 (Gasoline / Diesel / PHEV)", "years": "1995 - 2026", "engine": "M274 / M254 / OM654 / PHEV Powertrain", "transmission": "5G-Tronic / 7G-Tronic / 9G-Tronic", "drivetrain": "RWD / 4MATIC", "engineOilSpec": "0W-20 / 0W-30 / 5W-30 / 5W-40 (MB-Approval 229.5 / 229.52 / 229.71)", "engineOilCap": "~5.5 - 7.0 L", "gearOilSpec": "9G-Tronic / 7G-Tronic: MB ATF เฉพาะรุ่น (236.14 / 236.15 / 236.17)", "gearOilCap": "ตรวจสอบตามชุดเกียร์", "diffOilSpec": "เฟืองท้าย / เฟืองหน้า 4MATIC: GL-5 / MB Gear Oil Approval", "diffOilCap": "ตรวจสอบตามเพลาและชุดขับเคลื่อน", "sourceRef": "README_2.md (13_eu_variants_registrations.csv, 12_ev_hybrid_models.csv)", "verified": "N", "notes": "อ้างอิงเลข MB-Approval บนฉลากน้ำมันเครื่องและน้ำมันเกียร์ทุกครั้ง"}, {"id": "bmw-3-5-x3-x5-2026", "region": "EU", "make": "BMW", "model": "3 Series / 5 Series / X3 / X5", "generation": "E36-G20 / E39-G60 / G01-G45 / G05 (ICE / PHEV / iX)", "years": "1995 - 2026", "engine": "B48 / B58 / B47 / B57 / PHEV & BEV Drive Units", "transmission": "8AT Steptronic / EV Reduction", "drivetrain": "RWD / sDrive / xDrive", "engineOilSpec": "0W-20 / 0W-30 / 5W-30 (BMW Longlife-01 / LL-04 / LL-12FE / LL-17FE+)", "engineOilCap": "~5.0 - 7.0 L", "gearOilSpec": "8AT: ZF LifeguardFluid 8 / BMW ATF เฉพาะรุ่น", "gearOilCap": "ตรวจสอบตามชุดเกียร์", "diffOilSpec": "เฟืองหน้า-หลัง / Transfer Case (xDrive): BMW Hypoid / DTF-1", "diffOilCap": "ตรวจสอบตามเพลาและทรานสเฟอร์", "sourceRef": "README_2.md (13_eu_variants_registrations.csv, 12_ev_hybrid_models.csv)", "verified": "N", "notes": "ชุดขับเคลื่อน xDrive และเฟืองท้ายควรใช้น้ำมันตรงมาตรฐาน BMW / ZF"}, {"id": "byd-sealion6-shark6-2026", "region": "CN", "make": "BYD", "model": "Sealion 6 DM-i / Shark 6", "generation": "DM-i Hybrid / DMO Plug-in Hybrid Pickup", "years": "2024 - 2026", "engine": "1.5L Xiaoyun Hybrid Engine + Dual Electric Motors", "transmission": "EHS Electric Hybrid System / Reduction", "drivetrain": "FWD / AWD (DM-i / DMO)", "engineOilSpec": "0W-20 (API SP / ILSAC GF-6A ตามคู่มือ)", "engineOilCap": "~4.2 - 4.5 L", "gearOilSpec": "น้ำมันชุดเกียร์ไฮบริด / ชุดขับเคลื่อนไฟฟ้าเฉพาะ BYD", "gearOilCap": "ตรวจสอบตามคู่มือผู้ผลิต", "diffOilSpec": "ชุดเฟืองทดรอบเพลาหน้า/หลังตามรุ่นขับเคลื่อน", "diffOilCap": "ตรวจสอบตามคู่มือผู้ผลิต", "sourceRef": "README_2.md (12_ev_hybrid_models.csv, 5_models_eu_asia.csv)", "verified": "N", "notes": "รุ่น Plug-in Hybrid มีทั้งระบบเครื่องยนต์และชุดมอเตอร์/เกียร์ ควรตรวจสอบระยะเปลี่ยนถ่ายตามคู่มือ"}, {"id": "tes-model3-modely-2026", "region": "US", "make": "Tesla", "model": "Model 3 / Model Y", "generation": "RWD / Long Range / Performance (BEV)", "years": "2017 - 2026", "engine": "Permanent Magnet / Induction Electric Motor(s)", "transmission": "Single-Speed Reduction Gearbox", "drivetrain": "RWD / AWD", "engineOilSpec": "ไม่มีน้ำมันเครื่อง (BEV)", "engineOilCap": "0 L", "gearOilSpec": "Tesla ATF / EV Drive Unit Gear Oil เฉพาะรุ่น", "gearOilCap": "ตรวจสอบตาม Drive Unit (หน้า/หลัง)", "diffOilSpec": "รวมในชุดเกียร์ทดรอบ Drive Unit หน้าและ/หรือหลัง", "diffOilCap": "ตรวจสอบตามคู่มือผู้ผลิต", "sourceRef": "README_2.md (12_ev_hybrid_models.csv, 14_canada_vehicles.csv)", "verified": "N", "notes": "รถไฟฟ้าล้วน ตรวจสอบสเปก Drive Unit และขั้นตอนความปลอดภัยแรงดันสูงก่อนปฏิบัติงาน"}];
@@ -381,26 +381,36 @@ let vehicles = [];
 let compareIds = [];
 let currentPage = 1;
 
+function cloneDefaults() {
+  return JSON.parse(JSON.stringify(DEFAULT_VEHICLES));
+}
+
 function loadVehicles() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    if (window.localStorage) {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.filter(v => v && v.make && v.model);
+        }
+      }
     }
   } catch (e) {}
-  return JSON.parse(JSON.stringify(DEFAULT_VEHICLES));
+  return cloneDefaults();
 }
 
 function saveVehicles() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(vehicles));
+    if (window.localStorage && Array.isArray(vehicles) && vehicles.length > 0) {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(vehicles));
+    }
   } catch (e) {}
 }
 
-function restoreDefaultData() {
-  if (!confirm("ต้องการคืนค่าข้อมูลเริ่มต้นทั้งหมดใช่หรือไม่?")) return;
-  vehicles = JSON.parse(JSON.stringify(DEFAULT_VEHICLES));
+function restoreDefaultData(askConfirm) {
+  if (askConfirm && !confirm("ต้องการคืนค่าข้อมูลเริ่มต้นทั้งหมดใช่หรือไม่?")) return;
+  vehicles = cloneDefaults();
   saveVehicles();
   currentPage = 1;
   populateFilters();
@@ -408,20 +418,49 @@ function restoreDefaultData() {
 }
 
 function refreshAppVersion() {
+  vehicles = cloneDefaults();
+  saveVehicles();
+  currentPage = 1;
   document.getElementById("buildBadge").textContent = "รีเฟรชแล้ว · " + BUILD_VERSION;
   populateFilters();
   render();
 }
 
+function setSelectOptions(selectEl, defaultLabel, values, keepValue) {
+  if (!selectEl) return;
+  while (selectEl.options.length > 0) {
+    selectEl.remove(0);
+  }
+  const firstOpt = document.createElement("option");
+  firstOpt.value = "";
+  firstOpt.textContent = defaultLabel;
+  selectEl.appendChild(firstOpt);
+
+  values.forEach(val => {
+    const opt = document.createElement("option");
+    opt.value = val;
+    opt.textContent = val;
+    selectEl.appendChild(opt);
+  });
+
+  if (keepValue && values.includes(keepValue)) {
+    selectEl.value = keepValue;
+  } else {
+    selectEl.value = "";
+  }
+}
+
 function populateFilters() {
+  if (!Array.isArray(vehicles) || vehicles.length === 0) {
+    vehicles = cloneDefaults();
+  }
   const regionVal = document.getElementById("regionSelect").value;
   const makeSelect = document.getElementById("makeSelect");
   const prevMake = makeSelect.value;
 
   const filteredByRegion = regionVal ? vehicles.filter(v => v.region === regionVal) : vehicles;
-  const makes = [...new Set(filteredByRegion.map(v => v.make))].sort();
-  makeSelect.innerHTML = '<option value="">ทุกยี่ห้อ</option>' + makes.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
-  if (makes.includes(prevMake)) makeSelect.value = prevMake;
+  const makes = [...new Set(filteredByRegion.map(v => String(v.make || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  setSelectOptions(makeSelect, "ทุกยี่ห้อ", makes, prevMake);
 
   populateModelFilter();
 }
@@ -435,9 +474,8 @@ function populateModelFilter() {
   let list = vehicles;
   if (regionVal) list = list.filter(v => v.region === regionVal);
   if (makeVal) list = list.filter(v => v.make === makeVal);
-  const models = [...new Set(list.map(v => v.model))].sort();
-  modelSelect.innerHTML = '<option value="">ทุกรุ่น</option>' + models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
-  if (models.includes(prevModel)) modelSelect.value = prevModel;
+  const models = [...new Set(list.map(v => String(v.model || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  setSelectOptions(modelSelect, "ทุกรุ่น", models, prevModel);
 }
 
 function onFilterChange() {
@@ -449,11 +487,12 @@ function onFilterChange() {
 function resetFilters() {
   document.getElementById("qInput").value = "";
   document.getElementById("regionSelect").value = "";
-  document.getElementById("makeSelect").value = "";
-  document.getElementById("modelSelect").value = "";
   document.getElementById("verifiedSelect").value = "";
-  currentPage = 1;
   populateFilters();
+  document.getElementById("makeSelect").value = "";
+  populateModelFilter();
+  document.getElementById("modelSelect").value = "";
+  currentPage = 1;
   render();
 }
 
@@ -481,6 +520,11 @@ function getFiltered() {
 }
 
 function render() {
+  if (!Array.isArray(vehicles) || vehicles.length === 0) {
+    vehicles = cloneDefaults();
+    populateFilters();
+  }
+
   const list = getFiltered();
   const pageSize = parseInt(document.getElementById("pageSizeSelect").value, 10) || 12;
   const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
@@ -497,7 +541,7 @@ function render() {
 
   const grid = document.getElementById("cardsGrid");
   if (!pageItems.length) {
-    grid.innerHTML = '<div class="panel" style="grid-column:1/-1;">ไม่พบข้อมูลรุ่นรถตามเงื่อนไขที่เลือก</div>';
+    grid.innerHTML = '<div class="panel" style="grid-column:1/-1;">ไม่พบข้อมูลรุ่นรถตามเงื่อนไขที่เลือก <button class="btn btn-sm" style="margin-left:8px;" onclick="resetFilters()">ล้างตัวกรอง</button></div>';
   } else {
     grid.innerHTML = pageItems.map(v => {
       const isVer = (v.verified || "N") === "Y";
@@ -635,8 +679,7 @@ function exportCSV() {
   vehicles.forEach(v => {
     lines.push(CSV_COLS.map(c => csvCell(v[c] || "")).join(","));
   });
-  const blob = new Blob(["﻿" + lines.join("
-")], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
   triggerDownload(blob, "autofluid_global_database.csv");
 }
 
@@ -652,8 +695,7 @@ function downloadTemplateCSV() {
   TEMPLATE_ROWS.forEach(r => {
     lines.push(headers.map(h => csvCell(r[h] || "")).join(","));
   });
-  const blob = new Blob(["﻿" + lines.join("
-")], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
   triggerDownload(blob, "world_vehicle_fluid_lookup_template.csv");
 }
 
@@ -663,7 +705,7 @@ function handleImportFile(ev) {
   const reader = new FileReader();
   reader.onload = function() {
     try {
-      const text = String(reader.result || "").replace(/^﻿/, "");
+      const text = String(reader.result || "").replace(/^\uFEFF/, "");
       let added = 0;
       if (file.name.toLowerCase().endsWith(".json")) {
         const arr = JSON.parse(text);
@@ -731,10 +773,8 @@ function parseCSV(str) {
     } else {
       if (ch === '"') { inQuotes = true; }
       else if (ch === ",") { row.push(cell); cell = ""; }
-      else if (ch === "
-" || (ch === "" && next === "
-")) {
-        if (ch === "") i++;
+      else if (ch === "\n" || (ch === "\r" && next === "\n")) {
+        if (ch === "\r") i++;
         row.push(cell); out.push(row); row = []; cell = "";
       } else { cell += ch; }
     }
@@ -745,8 +785,7 @@ function parseCSV(str) {
 
 function csvCell(v) {
   const s = String(v ?? "");
-  if (s.includes(",") || s.includes('"') || s.includes("
-")) {
+  if (s.includes(",") || s.includes('"') || s.includes("\n")) {
     return '"' + s.replace(/"/g, '""') + '"';
   }
   return s;
@@ -782,9 +821,20 @@ function esc(s) {
   }[c]));
 }
 
-vehicles = loadVehicles();
-populateFilters();
-render();
+function bootApp() {
+  vehicles = loadVehicles();
+  if (!Array.isArray(vehicles) || vehicles.length === 0) {
+    vehicles = cloneDefaults();
+  }
+  populateFilters();
+  render();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bootApp);
+} else {
+  bootApp();
+}
 </script>
 </body>
 </html>
