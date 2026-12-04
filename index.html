@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoFluid Global (1995-2026) - ฐานข้อมูลน้ำมันเครื่อง เกียร์ เฟืองท้าย</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f59e0b;
+        }
+
+        /* Print styles for spec sheet */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                padding: 16px;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-amber-500 selection:text-slate-950 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- Brand Identity -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/20 shrink-0">
+                        <i class="fa-solid fa-oil-can text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white flex flex-wrap items-center gap-2">
+                            <span>AUTOFLUID <span class="text-amber-400">GLOBAL</span></span>
+                            <span class="text-[11px] font-mono bg-slate-800 text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded-full">
+                                1995-2026 • 70+ MODELS
+                            </span>
+                        </h1>
+                        <p class="text-xs text-slate-400 hidden sm:block">
+                            ฐานข้อมูลน้ำมันเครื่อง • น้ำมันเกียร์ • น้ำมันเฟืองท้าย • EV Drive Unit ครบทุกภูมิภาคทั่วโลก
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Header Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="loadBuiltInDataset(true)"
+                        class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-semibold px-3 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer"
+                        title="โหลด/รีเซ็ตฐานข้อมูลมาตรฐาน 70+ รุ่นทันที">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>โหลดข้อมูลมาตรฐาน (70+)</span>
+                    </button>
+
+                    <button type="button" onclick="openAddModal()"
+                        class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 transition shadow-md shadow-amber-500/15 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>เพิ่มรุ่นรถ</span>
+                    </button>
+
+                    <button type="button" onclick="toggleCompareDrawer()"
+                        class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium px-3 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer">
+                        <i class="fa-solid fa-code-compare text-sky-400"></i>
+                        <span>เปรียบเทียบ (<span id="compare-count">0</span>/2)</span>
+                    </button>
+
+                    <button type="button" onclick="openDataModal()"
+                        class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium px-3 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer">
+                        <i class="fa-solid fa-database text-amber-400"></i>
+                        <span class="hidden md:inline">นำเข้า / ส่งออก</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Search & Cascading Filter Panel -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-amber-400 font-semibold text-sm">
+                    <i class="fa-solid fa-globe"></i>
+                    <span>ค้นหาและคัดกรองสเปกของเหลวรถยนต์ (1995 - 2026)</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                    <span>
+                        แสดงผล: <strong id="total-records-badge" class="text-white font-mono text-sm">0</strong> รุ่น
+                        (ในระบบทั้งหมด <strong id="db-total-count" class="text-amber-400 font-mono text-sm">0</strong> รุ่น)
+                    </span>
+                    <button type="button" onclick="resetFilters()" class="text-amber-400 hover:text-amber-300 underline flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-filter-circle-xmark"></i> ล้างตัวกรอง
+                    </button>
+                </div>
+            </div>
+
+            <!-- Region Filter Tabs -->
+            <div class="flex flex-wrap items-center gap-2 pb-3 border-b border-slate-800">
+                <span class="text-xs font-medium text-slate-400 mr-1">ภูมิภาค:</span>
+                <button type="button" onclick="selectRegion('')" data-region=""
+                    class="region-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 text-slate-950 transition cursor-pointer">
+                    ทั้งหมด (All)
+                </button>
+                <button type="button" onclick="selectRegion('JP')" data-region="JP"
+                    class="region-tab px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
+                    🇯🇵 ญี่ปุ่น (Japan)
+                </button>
+                <button type="button" onclick="selectRegion('EU')" data-region="EU"
+                    class="region-tab px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
+                    🇪🇺 ยุโรป (Europe)
+                </button>
+                <button type="button" onclick="selectRegion('US')" data-region="US"
+                    class="region-tab px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
+                    🇺🇸 อเมริกา (USA)
+                </button>
+                <button type="button" onclick="selectRegion('KR-CN')" data-region="KR-CN"
+                    class="region-tab px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
+                    🇰🇷🇨🇳 เกาหลี & จีน (KR/CN)
+                </button>
+            </div>
+
+            <!-- Quick Search Box -->
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i class="fa-solid fa-magnifying-glass text-slate-400"></i>
+                </div>
+                <input type="text" id="quick-search" oninput="handleFilterChange()"
+                    placeholder="พิมพ์ค้นหาได้ทุกคำ เช่น Fortuner, Civic, W204, F30, Ranger, BYD, Tesla, 0W-20, 5W-30, ZF 8HP, CVT, 2024..."
+                    class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl pl-11 pr-10 py-3 text-sm text-white placeholder-slate-500 outline-none transition">
+                <button type="button" id="clear-search-btn" onclick="clearSearchInput()"
+                    class="hidden absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-white cursor-pointer">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 4 Cascading Dropdowns: Brand -> Model -> Generation/Year -> Fuel/Transmission -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                    <label for="filter-brand" class="block text-xs font-medium text-slate-400 mb-1.5">1. ยี่ห้อรถ (Brand)</label>
+                    <select id="filter-brand" onchange="onBrandChange()"
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
+                        <option value="">ทุกยี่ห้อ (All Brands)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="filter-model" class="block text-xs font-medium text-slate-400 mb-1.5">2. รุ่นรถ (Model)</label>
+                    <select id="filter-model" onchange="onModelChange()"
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
+                        <option value="">ทุกรุ่น (All Models)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="filter-gen" class="block text-xs font-medium text-slate-400 mb-1.5">3. โฉม / ปีผลิต (Year / Gen)</label>
+                    <select id="filter-gen" onchange="handleFilterChange()"
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
+                        <option value="">ทุกโฉม / ทุกปี (1995-2026)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="filter-type" class="block text-xs font-medium text-slate-400 mb-1.5">4. เชื้อเพลิง / ระบบเกียร์</label>
+                    <select id="filter-type" onchange="handleFilterChange()"
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
+                        <option value="">ทั้งหมด (เบนซิน/ดีเซล/ไฮบริด/EV)</option>
+                        <option value="เบนซิน">เครื่องยนต์เบนซิน</option>
+                        <option value="ดีเซล">เครื่องยนต์ดีเซล</option>
+                        <option value="ไฮบริด">ไฮบริด / ปลั๊กอินไฮบริด</option>
+                        <option value="ไฟฟ้า">รถยนต์ไฟฟ้า 100% (EV)</option>
+                        <option value="AT">เกียร์อัตโนมัติ (AT)</option>
+                        <option value="CVT">เกียร์ CVT / e-CVT</option>
+                        <option value="DCT">เกียร์คลัตช์คู่ (DCT / DSG / PDK)</option>
+                        <option value="MT">เกียร์ธรรมดา (MT)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Brand Quick Pills -->
+            <div class="pt-3 border-t border-slate-800">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs text-slate-400 font-medium">
+                        <i class="fa-solid fa-tags text-amber-400 mr-1"></i>เลือกยี่ห้อด่วน:
+                    </span>
+                    <span class="text-[11px] text-slate-500">คลิกซ้ำเพื่อยกเลิก</span>
+                </div>
+                <div id="brand-chips" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1"></div>
+            </div>
+        </section>
+
+        <!-- Compare Drawer Panel -->
+        <section id="compare-panel" class="hidden bg-slate-900 border-2 border-sky-500/40 rounded-2xl p-4 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2 text-sky-400 font-bold text-sm sm:text-base">
+                    <i class="fa-solid fa-code-compare"></i>
+                    <span>เปรียบเทียบสเปกของเหลวแบบเคียงข้าง (สูงสุด 2 รุ่น)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="clearCompare()"
+                        class="text-xs bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 text-slate-300 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                        ล้างรายการเทียบ
+                    </button>
+                    <button type="button" onclick="toggleCompareDrawer()"
+                        class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                        ซ่อนหน้าต่าง
+                    </button>
+                </div>
+            </div>
+            <div id="compare-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- Pagination Top & Vehicle Cards Grid -->
+        <section class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/80 border border-slate-800 rounded-xl px-4 py-2.5 text-xs">
+                <div class="flex items-center gap-2 text-slate-400">
+                    <span>แสดงหน้าละ:</span>
+                    <select id="per-page-select" onchange="onPerPageChange()"
+                        class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-white outline-none">
+                        <option value="12" selected>12 รุ่น</option>
+                        <option value="24">24 รุ่น</option>
+                        <option value="50">50 รุ่น</option>
+                        <option value="200">ทั้งหมด</option>
+                    </select>
+                </div>
+                <div id="pagination-controls" class="flex items-center gap-1.5"></div>
+            </div>
+
+            <div id="results-container" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-10 text-center space-y-4">
+                <div class="w-14 h-14 bg-slate-800 rounded-full flex items-center justify-center mx-auto text-slate-400 text-2xl">
+                    <i class="fa-solid fa-car-rear"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white">ไม่พบข้อมูลรถยนต์ตามเงื่อนไขที่เลือก</h3>
+                    <p class="text-sm text-slate-400 mt-1">ลองล้างตัวกรอง หรือกดโหลดข้อมูลมาตรฐาน 70+ รุ่นใหม่ได้ทันที</p>
+                </div>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button type="button" onclick="resetFilters()"
+                        class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-xl text-sm transition cursor-pointer">
+                        ล้างตัวกรองทั้งหมด
+                    </button>
+                    <button type="button" onclick="loadBuiltInDataset(true)"
+                        class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-4 py-2 rounded-xl text-sm transition cursor-pointer">
+                        โหลดข้อมูลมาตรฐาน (70+ รุ่น)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bottom Pagination -->
+            <div class="flex justify-center pt-1">
+                <div id="pagination-controls-bottom" class="flex items-center gap-1.5"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 py-4 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            <div><strong class="text-slate-200">AutoFluid Global (1995-2026)</strong> — ฐานข้อมูลสเปกของเหลวรถยนต์ 30+ แบรนด์ทั่วโลก</div>
+            <div class="text-slate-500">ตรวจสอบระดับของเหลวตามอุณหภูมิและคู่มือเฉพาะรุ่นทุกครั้งก่อนใช้งาน</div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: ADD / EDIT VEHICLE                                           -->
+    <!-- ===================================================================== -->
+    <div id="vehicle-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-4 flex items-center justify-center">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden my-8">
+            <div class="bg-slate-850 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+                <h3 id="modal-title" class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-wrench text-amber-400"></i>
+                    <span>เพิ่มข้อมูลรถยนต์รุ่นใหม่</span>
+                </h3>
+                <button type="button" onclick="closeVehicleModal()" class="text-slate-400 hover:text-white text-xl cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="vehicle-form" onsubmit="saveVehicleForm(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <input type="hidden" id="edit-id">
+
+                <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">ข้อมูลตัวรถและเครื่องยนต์</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">ภูมิภาค *</label>
+                            <select id="f-region" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                                <option value="JP">ญี่ปุ่น (JP)</option>
+                                <option value="EU">ยุโรป (EU)</option>
+                                <option value="US">อเมริกา (US)</option>
+                                <option value="KR-CN">เกาหลี/จีน (KR-CN)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">ยี่ห้อ *</label>
+                            <input type="text" id="f-brand" required placeholder="เช่น Toyota, BMW, BYD" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">รุ่นรถ *</label>
+                            <input type="text" id="f-model" required placeholder="เช่น Hilux Revo, 320d" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">โฉม / รหัสตัวถัง *</label>
+                            <input type="text" id="f-gen" required placeholder="เช่น โฉม F30 / GUN125" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">ช่วงปีผลิต *</label>
+                            <input type="text" id="f-years" required placeholder="เช่น 2015-2024" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">รหัสเครื่องยนต์ / มอเตอร์ *</label>
+                            <input type="text" id="f-engine" required placeholder="เช่น 2.4 ดีเซล (2GD-FTV)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">เชื้อเพลิง *</label>
+                            <select id="f-fuel" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                                <option value="เบนซิน">เบนซิน</option>
+                                <option value="ดีเซล">ดีเซล</option>
+                                <option value="ไฮบริด">ไฮบริด</option>
+                                <option value="ไฟฟ้า">ไฟฟ้า</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950/70 p-4 rounded-xl border border-amber-500/20 space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">1. น้ำมันเครื่อง (Engine Oil)</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">ความหนืด *</label>
+                            <input type="text" id="f-eo-visc" required placeholder="เช่น 5W-30 / 0W-20" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">มาตรฐาน *</label>
+                            <input type="text" id="f-eo-spec" required placeholder="เช่น API SP / ACEA C3" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">ปริมาณความจุ *</label>
+                            <input type="text" id="f-eo-cap" required placeholder="เช่น 7.5 ลิตร (รวมกรอง)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">ระยะเปลี่ยนถ่าย *</label>
+                            <input type="text" id="f-eo-int" required placeholder="เช่น ทุก 10,000 กม." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950/70 p-4 rounded-xl border border-sky-500/20 space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-sky-400">2. น้ำมันเกียร์ (Transmission Fluid)</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">ประเภทเกียร์ *</label>
+                            <select id="f-tf-type" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                                <option value="AT">AT</option>
+                                <option value="CVT">CVT</option>
+                                <option value="e-CVT">e-CVT</option>
+                                <option value="DCT">DCT / DSG / PDK</option>
+                                <option value="MT">MT</option>
+                                <option value="EV Reducer">EV Reducer</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">สเปกน้ำมันเกียร์ *</label>
+                            <input type="text" id="f-tf-spec" required placeholder="เช่น ATF WS / ZF Lifeguard 8" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">ความจุ *</label>
+                            <input type="text" id="f-tf-cap" required placeholder="เช่น ถ่ายปกติ 3.5 ลิตร" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950/70 p-4 rounded-xl border border-emerald-500/20 space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">3. น้ำมันเฟืองท้าย & ทรานส์เฟอร์</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">สเปกน้ำมันเฟืองท้าย</label>
+                            <input type="text" id="f-df-spec" placeholder="เช่น API GL-5 80W-90 หรือ ไม่มี" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">ปริมาณความจุ</label>
+                            <input type="text" id="f-df-cap" placeholder="เช่น หลัง 3.1 ลิตร / หน้า 1.5 ลิตร" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-rose-400 mb-1">หมายเหตุช่าง / ข้อควรระวัง</label>
+                    <textarea id="f-notes" rows="2" placeholder="เช่น ตรวจเช็กระดับน้ำมันเกียร์ที่อุณหภูมิ 35-45°C" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-3 border-t border-slate-800">
+                    <button type="button" onclick="closeVehicleModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm cursor-pointer">ยกเลิก</button>
+                    <button type="submit" class="px-6 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer">บันทึกข้อมูล</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: IMPORT / EXPORT / RESET DATABASE                             -->
+    <!-- ===================================================================== -->
+    <div id="data-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-4 flex items-center justify-center">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden my-8">
+            <div class="bg-slate-850 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-database text-amber-400"></i>
+                    <span>จัดการฐานข้อมูล (Import / Export / Reset)</span>
+                </h3>
+                <button type="button" onclick="closeDataModal()" class="text-slate-400 hover:text-white text-xl cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
+                    <h4 class="text-sm font-bold text-white">1. ส่งออกข้อมูล & ดาวน์โหลดไฟล์ต้นแบบ CSV</h4>
+                    <div class="flex flex-wrap gap-2.5">
+                        <button type="button" onclick="downloadCSVTemplate()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-file-arrow-down"></i> ดาวน์โหลดไฟล์ต้นแบบ CSV
+                        </button>
+                        <button type="button" onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-3.5 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-file-csv"></i> ส่งออกทั้งหมด (CSV)
+                        </button>
+                        <button type="button" onclick="exportJSON()" class="bg-sky-600 hover:bg-sky-500 text-white font-medium px-3.5 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-file-code"></i> สำรองข้อมูล (JSON)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
+                    <h4 class="text-sm font-bold text-white">2. นำเข้าข้อมูลจากไฟล์ (CSV หรือ JSON)</h4>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <input type="file" id="import-file-input" accept=".json,.csv"
+                            class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-400 cursor-pointer">
+                        <button type="button" onclick="processImportFile()" class="bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 px-4 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap cursor-pointer">
+                            <i class="fa-solid fa-upload mr-1"></i> นำเข้า
+                        </button>
+                    </div>
+                    <div id="import-status" class="text-xs hidden"></div>
+                </div>
+
+                <div class="bg-rose-950/20 border border-rose-900/40 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div>
+                        <h4 class="text-sm font-bold text-rose-400">รีเซ็ตเป็นข้อมูลมาตรฐานในโปรแกรม (70+ รุ่น)</h4>
+                        <p class="text-xs text-slate-400">กู้คืนฐานข้อมูลเริ่มต้นทั้งหมดและล้างข้อมูลที่แก้ไขเอง</p>
+                    </div>
+                    <button type="button" onclick="loadBuiltInDataset(true)" class="bg-rose-600/25 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-600/50 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap cursor-pointer">
+                        รีเซ็ตข้อมูลมาตรฐาน
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: PRINT SPEC SHEET                                             -->
+    <!-- ===================================================================== -->
+    <div id="print-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-4 flex items-center justify-center">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden my-8">
+            <div class="bg-slate-850 px-6 py-4 border-b border-slate-800 flex items-center justify-between no-print">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-print text-amber-400"></i>
+                    <span>ใบสรุปสเปกของเหลว (Print Spec Sheet)</span>
+                </h3>
+                <button type="button" onclick="closePrintModal()" class="text-slate-400 hover:text-white text-xl cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="print-area" class="p-6 bg-white text-slate-900"></div>
+            <div class="bg-slate-850 px-6 py-4 border-t border-slate-800 flex justify-end gap-3 no-print">
+                <button type="button" onclick="closePrintModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm cursor-pointer">ปิด</button>
+                <button type="button" onclick="window.print()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-print"></i> พิมพ์ / บันทึก PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-800 border border-amber-500/50 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-amber-400 text-lg"></i>
+        <span id="toast-msg">พร้อมใช้งาน</span>
+    </div>
+
+    <script>
+        // =====================================================================
+        // BUILT-IN DATASET: 72 VEHICLES ACROSS 34 GLOBAL BRANDS (1995 - 2026)
+        // =====================================================================
+        const BUILT_IN_VEHICLES = [
+            // --- JAPAN (13 brands, 26 models) ---
+            {
+                id: "jp-toy-1", region: "JP", brand: "Toyota", model: "Hilux Tiger / Sport Rider",
+                generation: "โฉม Tiger (1998-2004)", years: "1998-2004",
+                engine: "2.5 / 3.0 ดีเซล (2KD-FTV / 1KD-FTV / 5L)", fuel: "ดีเซล",
+                engineOil: { viscosity: "15W-40 / 10W-30", spec: "API CI-4 / CH-4 / CF-4", capacity: "5L: 6.2 ลิตร | D4D: 6.9 ลิตร (รวมกรอง)", interval: "ทุก 5,000-10,000 กม." },
+                transmission: { type: "AT", spec: "4AT: Toyota Type T-IV | MT: API GL-4 75W-90", capacity: "4AT: ถ่ายปกติ 2.5-3.0 ลิตร | MT: 2.2-2.6 ลิตร" },
+                differential: { spec: "API GL-5 80W-90 / 85W-90", capacity: "หลัง 2.8-3.5 ลิตร | หน้า 1.5 ลิตร | ทรานส์เฟอร์ 1.0 ลิตร" },
+                notes: "ตรวจเช็กเกรดน้ำมันเฟืองท้ายให้เหมาะสมกับรุ่นขับ 2 หรือขับ 4"
+            },
+            {
+                id: "jp-toy-2", region: "JP", brand: "Toyota", model: "Hilux Vigo / Vigo Champ",
+                generation: "โฉม Vigo / Champ (2004-2015)", years: "2004-2015",
+                engine: "2.5 / 3.0 ดีเซล (2KD-FTV / 1KD-FTV)", fuel: "ดีเซล",
+                engineOil: { viscosity: "10W-30 / 5W-30 / 15W-40", spec: "API CI-4 / CJ-4 / CK-4", capacity: "6.9 ลิตร (รวมกรอง) / 6.4 ลิตร", interval: "ทุก 10,000 กม. หรือ 6 เดือน" },
+                transmission: { type: "AT", spec: "Toyota ATF WS (ปี 04-06 ใช้ Type T-IV) | MT: GL-4 75W-90", capacity: "AT: ถ่ายปกติ 3.0 ลิตร (ทั้งระบบ 9.8 ลิตร) | MT: 2.2 ลิตร" },
+                differential: { spec: "API GL-5 80W-90 (LSD ใช้สเปก Limited Slip)", capacity: "หลัง 3.1-3.6 ลิตร | หน้า 1.5 ลิตร | ทรานส์เฟอร์ 1.0 ลิตร" },
+                notes: "ตรวจเช็กสติกเกอร์เฟืองท้าย LSD ก่อนเติมน้ำมันเฟืองท้ายหลัง"
+            },
+            {
+                id: "jp-toy-3", region: "JP", brand: "Toyota", model: "Hilux Revo / Fortuner / Legender",
+                generation: "โฉม Revo / Fortuner (2015-2026)", years: "2015-2026",
+                engine: "2.4 / 2.8 ดีเซล GD-FTV", fuel: "ดีเซล",
+                engineOil: { viscosity: "5W-30 / 0W-30 (Euro 5 DPF ใช้ ACEA C2/C3)", spec: "API CK-4 / ACEA C2-C3", capacity: "7.5 ลิตร (รวมกรอง) / 7.0 ลิตร", interval: "ทุก 10,000 กม. หรือ 6 เดือน" },
+                transmission: { type: "AT", spec: "Toyota ATF WS | เกียร์ธรรมดา 6 สปีด: GL-4 75W-85 LV", capacity: "AT: ถ่ายปกติ 3.2 ลิตร (ทั้งระบบ 9.5 ลิตร) | MT: 2.4 ลิตร" },
+                differential: { spec: "API GL-5 75W-85 หรือ 80W-90", capacity: "หลัง 3.1-3.7 ลิตร | หน้า 1.55 ลิตร | ทรานส์เฟอร์ 1.0 ลิตร" },
+                notes: "เช็กระดับน้ำมันเกียร์ 6AT ที่น็อต Overflow เมื่ออุณหภูมิ 35-45°C"
+            },
+            {
+                id: "jp-toy-4", region: "JP", brand: "Toyota", model: "Yaris / Yaris Ativ",
+                generation: "โฉม XP150 / DNGA (2013-2026)", years: "2013-2026",
+                engine: "1.2 เบนซิน (3NR-FE / WA-VE)", fuel: "เบนซิน",
+                engineOil: { viscosity: "0W-20 / 5W-30", spec: "API SP / ILSAC GF-6A", capacity: "3.4 - 3.7 ลิตร (รวมกรอง)", interval: "ทุก 10,000 กม. หรือ 6 เดือน" },
+                transmission: { type: "CVT", spec: "Toyota CVT-FE", capacity: "ถ่ายปกติ: 3.2-3.6 ลิตร (ทั้งระบบ ~7.0 ลิตร)" },
+                differential: { spec: "ไม่มี (ขับเคลื่อนล้อหน้า)", capacity: "-" },
+                notes: "ใช้เฉพาะน้ำมันเกียร์ CVT-FE สำหรับเกียร์ Super CVT-i และ D-CVT"
+            },
+            {
+                id: "jp-toy-5", region: "JP", brand: "Toyota", model: "Corolla Altis / Corolla Cross Hybrid",
+                generation: "โฉม AE111 - E210 (1995-2026)", years: "1995-2026",
+                engine: "1.6 / 1.8 เบนซิน & 1.8 Hybrid (2ZR-FXE)", fuel: "ไฮบริด",
+                engineOil: { viscosity: "Hybrid: 0W-16 / 0W-20 | เบนซิน: 0W-20 / 5W-30", spec: "API SP / ILSAC GF-6A / GF-6B", capacity: "4.2 ลิตร (รวมกรอง) | AE111: 3.2 ลิตร", interval: "ทุก 10,000 กม. หรือ 6 เดือน" },
+                transmission: { type: "e-CVT", spec: "Hybrid e-CVT: Toyota ATF WS | เบนซิน CVT: CVT-FE | รุ่นเก่า: T-IV", capacity: "e-CVT: 3.5 ลิตร | CVT-FE: ถ่ายปกติ 3.8 ลิตร" },
+                differential: { spec: "ไม่มี (ขับเคลื่อนล้อหน้า)", capacity: "-" },
+                notes: "ชุดเกียร์ e-CVT ของรุ่น Hybrid ใช้ ATF WS เท่านั้น ห้ามใช้ CVT-FE"
+            },
+            {
+                id: "jp-toy-6", region: "JP", brand: "Toyota", model: "Camry / Alphard / Vellfire",
+                generation: "โฉมปี 1995-2026 (2.0 / 2.5 / Hybrid)", years: "1995-2026",
+                engine: "2.0 / 2.5 เบนซิน & 2.5 Hybrid (A25A-FXS)", fuel: "ไฮบริด",
+                engineOil: { viscosity: "Hybrid/2.5 (18+): 0W-16 / 0W-20 | รุ่นเก่า: 5W-30 / 0W-20", spec: "API SP / ILSAC GF-6A / GF-6B", capacity: "2.5 Hybrid: 4.5-4.8 ลิตร | 2.0/2.4: 4.2-4.4 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "e-CVT", spec: "Hybrid e-CVT: ATF WS | 6AT/8AT: ATF WS | รุ่นเก่า: Type T-IV", capacity: "e-CVT: 3.8-4.2 ลิตร | AT: ถ่ายปกติ 3.5-4.0 ลิตร" },
+                differential: { spec: "Alphard E-Four: มอเตอร์ไฟฟ้าล้อหลังใช้ ATF WS", capacity: "E-Four หลัง: ~1.5 ลิตร" },
+                notes: "ตรวจเช็กระดับน้ำมันเกียร์ตามขั้นตอนเฉพาะของแต่ละรุ่น"
+            },
+            {
+                id: "jp-hon-1", region: "JP", brand: "Honda", model: "Civic (EG / EK / FD / FB / FC / FE)",
+                generation: "ทุกโฉมปี 1995-2026 (รวม 1.5 Turbo & e:HEV)", years: "1995-2026",
+                engine: "1.5 / 1.6 / 1.8 / 2.0 / 1.5 Turbo / 2.0 e:HEV", fuel: "เบนซิน",
+                engineOil: { viscosity: "0W-20 (รุ่นปี 1995-2005 ใช้ 5W-30 / 10W-30)", spec: "API SP / ILSAC GF-6A", capacity: "1.5 Turbo: 3.5 ลิตร | 1.8: 3.7 ลิตร | e:HEV: 4.0 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "CVT", spec: "FC/FE CVT: Honda HCF-2 | FD/FB 5AT & e:HEV: ATF DW-1", capacity: "HCF-2: ถ่ายปกติ 3.7 ลิตร | ATF DW-1: 2.5-2.8 ลิตร" },
+                differential: { spec: "ไม่มี (ขับเคลื่อนล้อหน้า)", capacity: "-" },
+                notes: "เครื่องยนต์เทอร์โบฉีดตรงแนะนำมาตรฐาน API SP เพื่อลดโอกาสเกิด LSPI"
+            },
+            {
+                id: "jp-hon-2", region: "JP", brand: "Honda", model: "City / Jazz / HR-V / CR-V",
+                generation: "ทุกโฉมปี 1995-2026 (i-VTEC / 1.0 Turbo / e:HEV)", years: "1995-2026",
+                engine: "1.0 Turbo / 1.5 / 2.0 / 2.4 เบนซิน & e:HEV", fuel: "ไฮบริด",
+                engineOil: { viscosity: "0W-20 / 5W-30", spec: "API SP / ILSAC GF-6A", capacity: "City/Jazz: 3.3-3.6 ลิตร | CR-V: 4.0-4.4 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "CVT", spec: "CVT (2014+): HCF-2 | Jazz GD/City ZX: HMMF | e:HEV: ATF DW-1", capacity: "ถ่ายปกติ 3.2-4.3 ลิตร" },
+                differential: { spec: "CR-V / HR-V AWD: Honda DPSF-II", capacity: "เฟืองท้าย AWD: 1.2-1.4 ลิตร" },
+                notes: "City 1.0 Turbo มีสายพานไทม์มิ่งแช่น้ำมันเครื่อง ควรเปลี่ยนตามกำหนดอย่างเคร่งครัด"
+            },
+            {
+                id: "jp-hon-3", region: "JP", brand: "Honda", model: "Accord (G5 - G11)",
+                generation: "โฉมปี 1995-2026 (2.0 / 2.4 / 1.5T / 2.0 e:HEV)", years: "1995-2026",
+                engine: "2.0 / 2.4 i-VTEC / 1.5 Turbo / 2.0 e:HEV", fuel: "ไฮบริด",
+                engineOil: { viscosity: "0W-20 / 5W-30", spec: "API SP / ILSAC GF-6A", capacity: "2.0/2.4: 4.2-4.5 ลิตร | 1.5T: 3.5 ลิตร | e:HEV: 4.0 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "CVT", spec: "G9/G10 CVT: HCF-2 | 5AT เก่า: ATF DW-1 | e:HEV: ATF DW-1", capacity: "ถ่ายปกติ: 3.0-4.0 ลิตร" },
+                differential: { spec: "ไม่มี (ขับเคลื่อนล้อหน้า)", capacity: "-" },
+                notes: "ใช้สเปกของเหลวตรงรุ่นตามปีผลิตของตัวถัง"
+            },
+            {
+                id: "jp-isu-1", region: "JP", brand: "Isuzu", model: "TFR / Dragon Eye / D-Max / MU-X",
+                generation: "ทุกโฉมปี 1995-2026 (2.5 / 3.0 / 1.9 Ddi)", years: "1995-2026",
+                engine: "2.5 / 3.0 ดีเซล & 1.9 Ddi (RZ4E)", fuel: "ดีเซล",
+                engineOil: { viscosity: "10W-30 / 5W-30 (Euro 5 DPF 24+: 5W-30 ACEA C2/C3)", spec: "API CK-4 / CJ-4 / CI-4 / ACEA C2-C3", capacity: "1.9 Ddi: 6.5 ลิตร | 3.0 Ddi: 7.5 ลิตร | 4JA1: 6.0 ลิตร", interval: "ทุก 10,000 กม. หรือ 6 เดือน" },
+                transmission: { type: "AT", spec: "6AT: Besco ATF SCS / ATF WS | MT 5 สปีดเก่า: ใช้น้ำมันเครื่อง 10W-30", capacity: "AT: ถ่ายปกติ 3.5 ลิตร | MT: 2.0-3.1 ลิตร" },
+                differential: { spec: "API GL-5 80W-90 หรือ 75W-90", capacity: "หลัง 2.5-3.3 ลิตร | หน้า 1.45 ลิตร | ทรานส์เฟอร์ 1.45 ลิตร" },
+                notes: "เกียร์ธรรมดา Isuzu 5 สปีดรุ่นเก่าใช้น้ำมันเครื่องเบอร์ 10W-30 เติมในห้องเกียร์"
+            },
+            {
+                id: "jp-mit-1", region: "JP", brand: "Mitsubishi", model: "Strada / Triton / Pajero Sport / Xpander",
+                generation: "ทุกโฉมปี 1995-2026 (4D56 / 4N15 / 4N16)", years: "1995-2026",
+                engine: "2.5 / 2.4 MIVEC ดีเซล & 1.5 เบนซิน", fuel: "ดีเซล",
+                engineOil: { viscosity: "ดีเซล: 5W-30 / 10W-30 | เบนซิน: 0W-20 / 5W-30", spec: "ดีเซล: API CK-4 / ACEA C3 | เบนซิน: API SP", capacity: "4N15: 8.2 ลิตร | 4N16: 7.3 ลิตร | 4D56: 6.4 ลิตร | Xpander: 4.0 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "AT", spec: "6-8AT: ATF-PA / MA1 | 5AT & Xpander 4AT: ATF SP-III", capacity: "AT: ถ่ายปกติ 3.5-4.0 ลิตร" },
+                differential: { spec: "API GL-5 80W-90 (ทรานส์เฟอร์ Super Select: GL-4 75W-85)", capacity: "หลัง 2.6-3.2 ลิตร | หน้า 1.2 ลิตร | ทรานส์เฟอร์ 2.2-2.5 ลิตร" },
+                notes: "เครื่อง 4N15 ใช้น้ำมันเครื่อง 8.2 ลิตร ส่วนโฉมใหม่ 4N16 ใช้ 7.3 ลิตร"
+            },
+            {
+                id: "jp-mit-2", region: "JP", brand: "Mitsubishi", model: "Lancer / Cedia / EX / Attrage / Mirage",
+                generation: "ทุกโฉมปี 1995-2026", years: "1995-2026",
+                engine: "1.2 (3A92) / 1.6 / 1.8 / 2.0 เบนซิน", fuel: "เบนซิน",
+                engineOil: { viscosity: "0W-20 / 5W-30 (Cedia/Lancer เก่า: 10W-30 / 5W-40)", spec: "API SP / SN / ILSAC GF-6A", capacity: "1.2: 3.0 ลิตร | 1.6-2.0: 4.0-4.3 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "CVT", spec: "CVT: Mitsubishi DiaQueen CVTF-J4 / J1 | 4AT เก่า: SP-III", capacity: "CVT: ถ่ายปกติ 3.5-4.2 ลิตร" },
+                differential: { spec: "ไม่มี (ขับเคลื่อนล้อหน้า)", capacity: "-" },
+                notes: "เกียร์ CVT ของ Mitsubishi ใช้ CVTF-J4 (สีเขียว)"
+            },
+            {
+                id: "jp-nis-1", region: "JP", brand: "Nissan", model: "Navara / Terra / Almera / Teana",
+                generation: "ทุกโฉมปี 1995-2026 (D40 / NP300 / N17 / N18 / L33)", years: "1995-2026",
+                engine: "2.5 / 2.3 Twin-Turbo ดีเซล & 1.0 Turbo / 2.0 / 2.5 เบนซิน", fuel: "ดีเซล",
+                engineOil: { viscosity: "ดีเซล: 5W-30 / 10W-30 | เบนซิน: 0W-20 / 5W-30", spec: "ดีเซล: API CK-4 / ACEA C3 | เบนซิน: API SP", capacity: "Navara: 6.7-6.9 ลิตร | Almera 1.0T: 3.5 ลิตร | Teana: 4.3 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "CVT", spec: "CVT: Nissan NS-3 (รุ่นเก่า NS-2) | Navara/Terra 7AT: Matic S", capacity: "ถ่ายปกติ 3.5-4.2 ลิตร" },
+                differential: { spec: "API GL-5 80W-90 หรือ 75W-90", capacity: "หลัง 2.6-3.0 ลิตร | หน้า 1.5 ลิตร | ทรานส์เฟอร์ 1.5 ลิตร" },
+                notes: "เกียร์ CVT ควรเปลี่ยนน้ำมันเกียร์และกรองเกียร์ตามระยะทุก 40,000 กม."
+            },
+            {
+                id: "jp-nis-2", region: "JP", brand: "Nissan", model: "Kicks e-POWER / March / Sylphy / X-Trail",
+                generation: "โฉมปี 2010-2026 (รวม e-POWER)", years: "2010-2026",
+                engine: "1.2 e-POWER (HR12DE) / 1.6 / 2.0 / 2.5", fuel: "ไฮบริด",
+                engineOil: { viscosity: "e-POWER / HR12: 0W-20 | 1.6/2.0: 0W-20 / 5W-30", spec: "API SP / ILSAC GF-6A", capacity: "Kicks e-POWER: 3.4 ลิตร | March: 3.2 ลิตร | X-Trail: 4.3-4.6 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "CVT", spec: "Kicks e-POWER: Nissan Matic S | CVT: NS-3 / NS-2", capacity: "e-POWER: ~1.7 ลิตร | CVT: ถ่ายปกติ 3.5-4.0 ลิตร" },
+                differential: { spec: "X-Trail 4WD: API GL-5 80W-90", capacity: "หลัง: 0.65 ลิตร | Transfer: 0.5 ลิตร" },
+                notes: "Kicks e-POWER เครื่องยนต์ปั่นไฟใช้น้ำมันเครื่อง 0W-20"
+            },
+            {
+                id: "jp-maz-1", region: "JP", brand: "Mazda", model: "Mazda 2 / Mazda 3 / CX-5 / CX-30 / BT-50",
+                generation: "โฉม Skyactiv-G & D / BT-50 (1995-2026)", years: "1995-2026",
+                engine: "1.3 / 1.5D / 2.0 / 2.2D / 2.5 เบนซิน & ดีเซล", fuel: "เบนซิน",
+                engineOil: { viscosity: "Skyactiv เบนซิน: 0W-20 / 5W-30 | ดีเซล: 5W-30 ACEA C3", spec: "เบนซิน: API SP | ดีเซล: ACEA C3 / JASO DL-1", capacity: "Mazda 2: 4.2 ลิตร | 1.5D: 5.1 ลิตร | Mazda 3: 4.5 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "AT", spec: "Skyactiv 6AT: Mazda ATF FZ | BT-50 (21+): ATF SCS/WS", capacity: "ถ่ายปกติ 3.8-4.2 ลิตร (ทั้งระบบ 7.8 ลิตร)" },
+                differential: { spec: "CX-5 AWD: Mazda Hypoid SG1 80W-90 | BT-50: GL-5 80W-90", capacity: "CX-5 AWD: หลัง 0.45 ลิตร / ทรานส์เฟอร์ 0.45 ลิตร" },
+                notes: "เกียร์ Skyactiv ใช้ ATF FZ สีฟ้าโดยเฉพาะ"
+            },
+            {
+                id: "jp-suz-1", region: "JP", brand: "Suzuki", model: "Carry (Super Carry / Carry 1.5 / Carry 1.6)",
+                generation: "ทุกโฉมปี 1995-2026 (DA16T / APV / 1.6)", years: "1995-2026",
+                engine: "1.5 (K15B) / 1.6 (G16A) / 0.66 เบนซิน", fuel: "เบนซิน",
+                engineOil: { viscosity: "0W-20 / 5W-30 (รุ่นเก่า 95-18: 10W-30 / 10W-40)", spec: "API SP / SN / SJ", capacity: "Carry 1.5 (K15B): 3.7 ลิตร | Carry 1.6: 3.3-3.5 ลิตร", interval: "ทุก 5,000-10,000 กม. (งานบรรทุกเน้น 5,000-7,000 กม.)" },
+                transmission: { type: "MT", spec: "เกียร์ธรรมดา 5 สปีด: API GL-4 75W-80 / 75W-90 / 80W-90", capacity: "Carry 1.5: 2.4 ลิตร | Carry 1.6: 2.2-2.6 ลิตร" },
+                differential: { spec: "เฟืองท้ายขับเคลื่อนล้อหลัง: API GL-5 80W-90", capacity: "เฟืองท้ายหลัง: 1.3 - 1.8 ลิตร (เช็กที่รูเติม)" },
+                notes: "รถบรรทุกใช้งานหนักควรตรวจเช็กน้ำมันเครื่องและเฟืองท้ายสม่ำเสมอ"
+            },
+            {
+                id: "jp-suz-2", region: "JP", brand: "Suzuki", model: "Every / Every Wagon",
+                generation: "โฉม DA52 / DA62 / DA64 / DA17 (1999-2026)", years: "1999-2026",
+                engine: "0.66 เบนซิน (K6A / R06A) NA & Turbo", fuel: "เบนซิน",
+                engineOil: { viscosity: "0W-20 / 5W-30", spec: "API SP / SN / ILSAC GF-6A", capacity: "2.6 - 3.0 ลิตร (รวมกรอง)", interval: "ทุก 5,000-7,500 กม." },
+                transmission: { type: "MT", spec: "MT / AGS: API GL-4 75W-80 | 3AT/4AT: ATF Dexron III / AW-1", capacity: "MT: ~2.1-2.4 ลิตร | AT: ถ่ายปกติ ~2.5 ลิตร" },
+                differential: { spec: "2WD/4WD: API GL-5 80W-90", capacity: "หลัง: ~1.2 ลิตร | หน้า (4WD): ~0.8 ลิตร" },
+                notes: "รถตู้ Kei Car ขนาดกะทัดรัด ใช้น้ำมันเครื่องปริมาณน้อย ควรเปลี่ยนตรงเวลา"
+            },
+            {
+                id: "jp-suz-3", region: "JP", brand: "Suzuki", model: "Ertiga / XL7",
+                generation: "โฉมปี 2013-2026 (K14B / K15B Smart Hybrid)", years: "2013-2026",
+                engine: "1.4 / 1.5 เบนซิน & 1.5 Smart Hybrid", fuel: "ไฮบริด",
+                engineOil: { viscosity: "0W-20 / 5W-30", spec: "API SP / ILSAC GF-6A", capacity: "3.7 ลิตร (รวมกรอง)", interval: "ทุก 10,000 กม. หรือ 6 เดือน" },
+                transmission: { type: "AT", spec: "4AT: Suzuki ATF AW-1 / Dexron VI | MT: API GL-4 75W-80", capacity: "4AT: ถ่ายปกติ ~2.5-3.0 ลิตร | MT: ~2.4 ลิตร" },
+                differential: { spec: "ไม่มี (ขับเคลื่อนล้อหน้า)", capacity: "-" },
+                notes: "ระบบ Smart Hybrid ใช้แบตเตอรี่เสริม 12V/ISG ไม่ใช้น้ำมันเกียร์พิเศษแยก"
+            },
+            {
+                id: "jp-suz-4", region: "JP", brand: "Suzuki", model: "Swift / Ciaz",
+                generation: "โฉมปี 2007-2026 (M15A / K12M)", years: "2007-2026",
+                engine: "1.2 (K12M) / 1.5 เบนซิน", fuel: "เบนซิน",
+                engineOil: { viscosity: "0W-20 / 5W-30", spec: "API SP / ILSAC GF-6A", capacity: "Swift/Ciaz 1.2: 3.1 ลิตร (รวมกรอง)", interval: "ทุก 10,000 กม. หรือ 6 เดือน" },
+                transmission: { type: "CVT", spec: "CVT: Suzuki CVTF Green 2 | MT: API GL-4 75W-80", capacity: "CVT: ถ่ายปกติ ~2.5-3.0 ลิตร" },
+                differential: { spec: "ไม่มี (ขับเคลื่อนล้อหน้า)", capacity: "-" },
+                notes: "เกียร์ CVT ของ Swift / Ciaz ใช้ CVTF Green 2"
+            },
+            {
+                id: "jp-suz-5", region: "JP", brand: "Suzuki", model: "Jimny (JB23 / JB43 / JB64 / JB74)",
+                generation: "ทุกโฉมปี 1998-2026 (0.66T / 1.3 / 1.5 K15B)", years: "1998-2026",
+                engine: "1.5 (K15B) / 1.3 / 0.66 Turbo เบนซิน", fuel: "เบนซิน",
+                engineOil: { viscosity: "0W-20 / 5W-30 (รุ่นเก่า 98-18: 5W-30 / 10W-40)", spec: "API SP / SN", capacity: "JB74 (1.5): 3.7 ลิตร | JB43 (1.3): 4.2 ลิตร", interval: "ทุก 7,500-10,000 กม." },
+                transmission: { type: "AT", spec: "4AT: ATF AW-1 / Dexron III | MT 5 สปีด: API GL-4 75W-80", capacity: "4AT: ถ่ายปกติ ~2.5 ลิตร | MT: ~1.5-2.0 ลิตร" },
+                differential: { spec: "คานแข็งหน้า-หลัง & ทรานส์เฟอร์: API GL-5 80W-90", capacity: "หน้า: 1.35 ลิตร | หลัง: 1.35 ลิตร | ทรานส์เฟอร์: 1.2 ลิตร" },
+                notes: "หากลุยน้ำหรือลุยโคลน ควรตรวจเช็กน้ำมันเฟืองท้ายและทรานส์เฟอร์ทันที"
+            },
+            {
+                id: "jp-toy-2", region: "JP", brand: "Toyota", model: "Hilux Revo / Fortuner / Legender",
+                generation: "โฉม Revo / Fortuner (2015-2026)", years: "2015-2026",
+                engine: "2.4 / 2.8 ดีเซล GD-FTV", fuel: "ดีเซล",
+                engineOil: { viscosity: "5W-30 / 0W-30 (Euro 5 DPF ใช้ ACEA C2/C3)", spec: "API CK-4 / ACEA C2-C3", capacity: "7.5 ลิตร (รวมกรอง) / 7.0 ลิตร", interval: "ทุก 10,000 กม. หรือ 6 เดือน" },
+                transmission: { type: "AT", spec: "Toyota ATF WS | เกียร์ธรรมดา 6 สปีด: GL-4 75W-85 LV", capacity: "AT: ถ่ายปกติ 3.2 ลิตร (ทั้งระบบ 9.5 ลิตร) | MT: 2.4 ลิตร" },
+                differential: { spec: "API GL-5 75W-85 หรือ 80W-90", capacity: "หลัง 3.1-3.7 ลิตร | หน้า 1.55 ลิตร | ทรานส์เฟอร์ 1.0 ลิตร" },
+                notes: "เช็กระดับน้ำมันเกียร์ 6AT ที่น็อต Overflow เมื่ออุณหภูมิ 35-45°C"
+            },
+            {
+                id: "jp-toy-3", region: "JP", brand: "Toyota", model: "Corolla Altis / Corolla Cross Hybrid",
+                generation: "โฉม AE111 - E210 (1995-2026)", years: "1995-2026",
+                engine: "1.6 / 1.8 เบนซิน & 1.8 Hybrid (2ZR-FXE)", fuel: "ไฮบริด",
+                engineOil: { viscosity: "Hybrid: 0W-16 / 0W-20 | เบนซิน: 0W-20 / 5W-30", spec: "API SP / ILSAC GF-6A / GF-6B", capacity: "4.2 ลิตร (รวมกรอง) | AE111: 3.2 ลิตร", interval: "ทุก 10,000 กม. หรือ 6 เดือน" },
+                transmission: { type: "e-CVT", spec: "Hybrid e-CVT: Toyota ATF WS | เบนซิน CVT: CVT-FE | รุ่นเก่า: T-IV", capacity: "e-CVT: 3.5 ลิตร | CVT-FE: ถ่ายปกติ 3.8 ลิตร" },
+                differential: { spec: "ไม่มี (ขับเคลื่อนล้อหน้า)", capacity: "-" },
+                notes: "ชุดเกียร์ e-CVT ของรุ่น Hybrid ใช้ ATF WS เท่านั้น ห้ามใช้ CVT-FE"
+            },
+            {
+                id: "jp-hon-1", region: "JP", brand: "Honda", model: "Civic (EG / EK / FD / FB / FC / FE)",
+                generation: "ทุกโฉมปี 1995-2026 (รวม 1.5 Turbo & e:HEV)", years: "1995-2026",
+                engine: "1.5 / 1.6 / 1.8 / 2.0 / 1.5 Turbo / 2.0 e:HEV", fuel: "เบนซิน",
+                engineOil: { viscosity: "0W-20 (รุ่นปี 1995-2005 ใช้ 5W-30 / 10W-30)", spec: "API SP / ILSAC GF-6A", capacity: "1.5 Turbo: 3.5 ลิตร | 1.8: 3.7 ลิตร | e:HEV: 4.0 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "CVT", spec: "FC/FE CVT: Honda HCF-2 | FD/FB 5AT & e:HEV: ATF DW-1", capacity: "HCF-2: ถ่ายปกติ 3.7 ลิตร | ATF DW-1: 2.5-2.8 ลิตร" },
+                differential: { spec: "ไม่มี (ขับเคลื่อนล้อหน้า)", capacity: "-" },
+                notes: "เครื่องยนต์เทอร์โบฉีดตรงแนะนำมาตรฐาน API SP เพื่อลดโอกาสเกิด LSPI"
+            },
+            {
+                id: "jp-hon-2", region: "JP", brand: "Honda", model: "City / Jazz / HR-V / CR-V",
+                generation: "ทุกโฉมปี 1995-2026 (i-VTEC / 1.0 Turbo / e:HEV)", years: "1995-2026",
+                engine: "1.0 Turbo / 1.5 / 2.0 / 2.4 เบนซิน & e:HEV", fuel: "ไฮบริด",
+                engineOil: { viscosity: "0W-20 / 5W-30", spec: "API SP / ILSAC GF-6A", capacity: "City/Jazz: 3.3-3.6 ลิตร | CR-V: 4.0-4.4 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "CVT", spec: "CVT (2014+): HCF-2 | Jazz GD/City ZX: HMMF | e:HEV: ATF DW-1", capacity: "ถ่ายปกติ 3.2-4.3 ลิตร" },
+                differential: { spec: "CR-V / HR-V AWD: Honda DPSF-II", capacity: "เฟืองท้าย AWD: 1.2-1.4 ลิตร" },
+                notes: "City 1.0 Turbo มีสายพานไทม์มิ่งแช่น้ำมันเครื่อง ควรเปลี่ยนตามกำหนดอย่างเคร่งครัด"
+            },
+            {
+                id: "jp-isu-1", region: "JP", brand: "Isuzu", model: "TFR / Dragon Eye / D-Max / MU-X",
+                generation: "ทุกโฉมปี 1995-2026 (2.5 / 3.0 / 1.9 Ddi)", years: "1995-2026",
+                engine: "2.5 / 3.0 ดีเซล & 1.9 Ddi (RZ4E)", fuel: "ดีเซล",
+                engineOil: { viscosity: "10W-30 / 5W-30 (Euro 5 DPF 24+: 5W-30 ACEA C2/C3)", spec: "API CK-4 / CJ-4 / CI-4 / ACEA C2-C3", capacity: "1.9 Ddi: 6.5 ลิตร | 3.0 Ddi: 7.5 ลิตร | 4JA1: 6.0 ลิตร", interval: "ทุก 10,000 กม. หรือ 6 เดือน" },
+                transmission: { type: "AT", spec: "6AT: Besco ATF SCS / ATF WS | MT 5 สปีดเก่า: ใช้น้ำมันเครื่อง 10W-30", capacity: "AT: ถ่ายปกติ 3.5 ลิตร | MT: 2.0-3.1 ลิตร" },
+                differential: { spec: "API GL-5 80W-90 หรือ 75W-90", capacity: "หลัง 2.5-3.3 ลิตร | หน้า 1.45 ลิตร | ทรานส์เฟอร์ 1.45 ลิตร" },
+                notes: "เกียร์ธรรมดา Isuzu 5 สปีดรุ่นเก่าใช้น้ำมันเครื่องเบอร์ 10W-30 เติมในห้องเกียร์"
+            },
+            {
+                id: "jp-mit-1", region: "JP", brand: "Mitsubishi", model: "Strada / Triton / Pajero Sport / Xpander",
+                generation: "ทุกโฉมปี 1995-2026 (4D56 / 4N15 / 4N16)", years: "1995-2026",
+                engine: "2.5 / 2.4 MIVEC ดีเซล & 1.5 เบนซิน", fuel: "ดีเซล",
+                engineOil: { viscosity: "ดีเซล: 5W-30 / 10W-30 | เบนซิน: 0W-20 / 5W-30", spec: "ดีเซล: API CK-4 / ACEA C3 | เบนซิน: API SP", capacity: "4N15: 8.2 ลิตร | 4N16: 7.3 ลิตร | 4D56: 6.4 ลิตร | Xpander: 4.0 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "AT", spec: "6-8AT: ATF-PA / MA1 | 5AT & Xpander 4AT: ATF SP-III", capacity: "AT: ถ่ายปกติ 3.5-4.0 ลิตร" },
+                differential: { spec: "API GL-5 80W-90 (ทรานส์เฟอร์ Super Select: GL-4 75W-85)", capacity: "หลัง 2.6-3.2 ลิตร | หน้า 1.2 ลิตร | ทรานส์เฟอร์ 2.2-2.5 ลิตร" },
+                notes: "เครื่อง 4N15 ใช้น้ำมันเครื่อง 8.2 ลิตร ส่วนโฉมใหม่ 4N16 ใช้ 7.3 ลิตร"
+            },
+            {
+                id: "jp-nis-1", region: "JP", brand: "Nissan", model: "Navara / Terra / Almera / Teana",
+                generation: "ทุกโฉมปี 1995-2026 (D40 / NP300 / N17 / N18 / L33)", years: "1995-2026",
+                engine: "2.5 / 2.3 Twin-Turbo ดีเซล & 1.0 Turbo / 2.0 / 2.5 เบนซิน", fuel: "ดีเซล",
+                engineOil: { viscosity: "ดีเซล: 5W-30 / 10W-30 | เบนซิน: 0W-20 / 5W-30", spec: "ดีเซล: API CK-4 / ACEA C3 | เบนซิน: API SP", capacity: "Navara: 6.7-6.9 ลิตร | Almera 1.0T: 3.5 ลิตร | Teana: 4.3 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "CVT", spec: "CVT: Nissan NS-3 (รุ่นเก่า NS-2) | Navara/Terra 7AT: Matic S", capacity: "ถ่ายปกติ 3.5-4.2 ลิตร" },
+                differential: { spec: "API GL-5 80W-90 หรือ 75W-90", capacity: "หลัง 2.6-3.0 ลิตร | หน้า 1.5 ลิตร | ทรานส์เฟอร์ 1.5 ลิตร" },
+                notes: "เกียร์ CVT ควรเปลี่ยนน้ำมันเกียร์และกรองเกียร์ตามระยะทุก 40,000 กม."
+            },
+            {
+                id: "jp-maz-1", region: "JP", brand: "Mazda", model: "Mazda 2 / Mazda 3 / CX-5 / CX-30 / BT-50",
+                generation: "โฉม Skyactiv-G & D / BT-50 (1995-2026)", years: "1995-2026",
+                engine: "1.3 / 1.5D / 2.0 / 2.2D / 2.5 เบนซิน & ดีเซล", fuel: "เบนซิน",
+                engineOil: { viscosity: "Skyactiv เบนซิน: 0W-20 / 5W-30 | ดีเซล: 5W-30 ACEA C3", spec: "เบนซิน: API SP | ดีเซล: ACEA C3 / JASO DL-1", capacity: "Mazda 2: 4.2 ลิตร | 1.5D: 5.1 ลิตร | Mazda 3: 4.5 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "AT", spec: "Skyactiv 6AT: Mazda ATF FZ | BT-50 (21+): ATF SCS/WS", capacity: "ถ่ายปกติ 3.8-4.2 ลิตร (ทั้งระบบ 7.8 ลิตร)" },
+                differential: { spec: "CX-5 AWD: Mazda Hypoid SG1 80W-90 | BT-50: GL-5 80W-90", capacity: "CX-5 AWD: หลัง 0.45 ลิตร / ทรานส์เฟอร์ 0.45 ลิตร" },
+                notes: "เกียร์ Skyactiv ใช้ ATF FZ สีฟ้าโดยเฉพาะ"
+            },
+            {
+                id: "jp-suz-1", region: "JP", brand: "Suzuki", model: "Swift / Ciaz / Ertiga / XL7 / Jimny",
+                generation: "ทุกโฉมปี 1995-2026 (K12M / K15B / Jimny)", years: "1995-2026",
+                engine: "1.2 (K12M) / 1.5 (K15B) เบนซิน & Smart Hybrid", fuel: "เบนซิน",
+                engineOil: { viscosity: "0W-20 / 5W-30", spec: "API SP / SN / ILSAC GF-6A", capacity: "Swift/Ciaz: 3.1 ลิตร | Ertiga/XL7/Jimny: 3.7 ลิตร", interval: "ทุก 10,000 กม. หรือ 6 เดือน" },
+                transmission: { type: "CVT", spec: "Swift/Ciaz CVT: CVTF Green 2 | Ertiga/XL7/Jimny 4AT: ATF AW-1", capacity: "ถ่ายปกติ 2.5-3.0 ลิตร" },
+                differential: { spec: "Jimny: API GL-5 80W-90", capacity: "Jimny: หน้า 1.35 ลิตร / หลัง 1.35 ลิตร / ทรานส์เฟอร์ 1.2 ลิตร" },
+                notes: "ตรวจสอบชนิดเกียร์ (CVT หรือ 4AT) ให้ตรงกับรุ่นย่อยก่อนเติม"
+            },
+            {
+                id: "jp-sub-1", region: "JP", brand: "Subaru", model: "Forester / XV / Crosstrek / WRX",
+                generation: "ทุกโฉมปี 1995-2026 (Boxer FB20 / FA20 / FA24)", years: "1995-2026",
+                engine: "2.0 / 2.5 Boxer เบนซิน & Turbo", fuel: "เบนซิน",
+                engineOil: { viscosity: "FB20 (NA): 0W-20 / 5W-30 | Turbo: 5W-30 / 5W-40", spec: "API SP / ILSAC GF-6A", capacity: "FB20: 4.8 ลิตร | Turbo: 4.5-5.1 ลิตร", interval: "ทุก 7,500-10,000 กม." },
+                transmission: { type: "CVT", spec: "Lineartronic CVT: Subaru CVTF-II (สีเขียว) / High Torque CVTF", capacity: "ถ่ายปกติ 4.5-5.5 ลิตร (ทั้งระบบ ~12 ลิตร)" },
+                differential: { spec: "Symmetrical AWD: หน้า & หลัง ใช้ API GL-5 75W-90", capacity: "เฟืองท้ายหน้า: 1.2-1.4 ลิตร | หลัง: 0.8 ลิตร" },
+                notes: "ห้องเกียร์ CVT และเฟืองท้ายหน้า-หลังแยกห้องกันทั้งหมด"
+            },
+            {
+                id: "jp-dai-1", region: "JP", brand: "Daihatsu", model: "Mira / Terios / Gran Max / Rocky",
+                generation: "ทุกโฉมปี 1995-2026", years: "1995-2026",
+                engine: "0.66T / 1.0T / 1.3 / 1.5 เบนซิน", fuel: "เบนซิน",
+                engineOil: { viscosity: "0W-20 / 5W-30 (รุ่นเก่า 95-05: 10W-30)", spec: "API SP / SN", capacity: "2.7 - 3.5 ลิตร", interval: "ทุก 7,000-10,000 กม." },
+                transmission: { type: "CVT", spec: "D-CVT: CVTF-DC / CVT-FE | 4AT เก่า: ATF D3-SP / T-IV", capacity: "ถ่ายปกติ 2.5-3.0 ลิตร" },
+                differential: { spec: "Gran Max / Terios (RWD): API GL-5 80W-90", capacity: "เฟืองท้ายหลัง: 1.3-1.8 ลิตร" },
+                notes: "ใช้มาตรฐานของเหลวใกล้เคียงกับเครือ Toyota"
+            },
+            {
+                id: "jp-lex-1", region: "JP", brand: "Lexus", model: "IS / ES / NX / RX / UX",
+                generation: "ทุกโฉมปี 1995-2026 (เบนซิน / Hybrid)", years: "1995-2026",
+                engine: "2.0T / 2.5 / 3.5 V6 & Hybrid", fuel: "ไฮบริด",
+                engineOil: { viscosity: "Hybrid (19+): 0W-16 / 0W-20 | เบนซิน: 0W-20 / 5W-30", spec: "API SP / ILSAC GF-6", capacity: "4 สูบ: 4.2-4.8 ลิตร | V6: 5.7-6.1 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "e-CVT", spec: "Lexus / Toyota ATF WS (รุ่นเก่าปี 95-04: Type T-IV)", capacity: "e-CVT: 3.5-4.2 ลิตร | AT: ถ่ายปกติ 3.5-4.5 ลิตร" },
+                differential: { spec: "RWD / AWD: API GL-5 75W-85 LX", capacity: "เฟืองท้ายหลัง: 0.9-1.35 ลิตร" },
+                notes: "รุ่น AWD-i มอเตอร์ไฟฟ้าล้อหลังใช้ ATF WS ประมาณ 1.5 ลิตร"
+            },
+            {
+                id: "jp-inf-1", region: "JP", brand: "Infiniti", model: "G35 / G37 / Q50 / FX35 / QX60",
+                generation: "ทุกโฉมปี 1995-2026", years: "1995-2026",
+                engine: "2.0T / 3.0TT / 3.5 / 3.7 V6", fuel: "เบนซิน",
+                engineOil: { viscosity: "5W-30 / 0W-20 สังเคราะห์แท้", spec: "API SP / ILSAC GF-6A", capacity: "VQ35/VQ37: 4.9 ลิตร | VR30: 5.4 ลิตร", interval: "ทุก 8,000-10,000 กม." },
+                transmission: { type: "AT", spec: "7AT / 9AT: Nissan Matic S | QX60 CVT: NS-3", capacity: "7AT: ถ่ายปกติ 4.0 ลิตร" },
+                differential: { spec: "API GL-5 80W-90 หรือ 75W-90", capacity: "หลัง 1.4 ลิตร | หน้า 0.65 ลิตร" },
+                notes: "ใช้มาตรฐานน้ำมันเกียร์ตระกูล Nissan Matic"
+            },
+            {
+                id: "jp-acu-1", region: "JP", brand: "Acura", model: "Integra / TSX / TLX / RDX / MDX",
+                generation: "ทุกโฉมปี 1995-2026", years: "1995-2026",
+                engine: "1.8 / 2.0 / 2.4 / 2.0T / 3.5 V6", fuel: "เบนซิน",
+                engineOil: { viscosity: "0W-20 / 5W-30", spec: "API SP / ILSAC GF-6A", capacity: "4 สูบ: 4.2-4.8 ลิตร | V6: 5.4 ลิตร", interval: "ทุก 8,000-10,000 กม." },
+                transmission: { type: "AT", spec: "5AT/6AT: ATF DW-1 | 9AT/10AT: ATF Type 3.1 / 2.0", capacity: "ถ่ายปกติ 3.1-3.8 ลิตร" },
+                differential: { spec: "SH-AWD: Acura DPSF-II", capacity: "เฟืองท้าย SH-AWD: 1.8-2.3 ลิตร" },
+                notes: "ระบบ SH-AWD ต้องใช้ DPSF-II เฉพาะรุ่น"
+            },
+
+            // --- EUROPE (14 brands, 20 models) ---
+            {
+                id: "eu-mb-1", region: "EU", brand: "Mercedes-Benz", model: "C-Class / E-Class (W202-W204 / W210-W212)",
+                generation: "โฉมปี 1995-2014", years: "1995-2014",
+                engine: "1.8 / 2.0 Kompressor / CGI / V6 & 2.2 CDI", fuel: "เบนซิน",
+                engineOil: { viscosity: "5W-40 / 0W-40 / 5W-30", spec: "เบนซิน: MB 229.5 | ดีเซล CDI: MB 229.51 / 229.52", capacity: "M271: 5.5 ลิตร | V6: 8.0 ลิตร | OM651: 6.5 ลิตร", interval: "ทุก 10,000 กม. หรือ 1 ปี" },
+                transmission: { type: "AT", spec: "5G-Tronic: MB 236.14 (แดง) | 7G-Tronic Plus (10+): MB 236.15 (ฟ้า)", capacity: "ถ่ายปกติ + กรอง: 5.5-6.5 ลิตร" },
+                differential: { spec: "MB 235.7 (75W-85 / 85W-90)", capacity: "เฟืองท้ายหลัง: 1.1-1.3 ลิตร" },
+                notes: "แยกสเปก 7G-Tronic รุ่นเก่า (สีแดง) กับ Plus (สีฟ้า) ห้ามผสมกัน"
+            },
+            {
+                id: "eu-mb-2", region: "EU", brand: "Mercedes-Benz", model: "C-Class / E-Class / GLC (W205 / W206 / W213 / X253)",
+                generation: "โฉมปี 2015-2026 (รวม Plug-in Hybrid)", years: "2015-2026",
+                engine: "1.5 / 2.0 Turbo & 2.0 ดีเซล (OM654) & PHEV", fuel: "ไฮบริด",
+                engineOil: { viscosity: "0W-30 / 5W-30 / 0W-20", spec: "MB 229.52 / MB 229.51 / MB 229.71", capacity: "2.0 Turbo: 6.5-7.0 ลิตร | OM654: 6.3 ลิตร", interval: "ทุก 10,000-15,000 กม." },
+                transmission: { type: "AT", spec: "9G-Tronic: MB 236.17 | 7G-DCT: MB 236.21", capacity: "9G-Tronic: ถ่ายปกติ + อ่างกรอง 6.0-6.5 ลิตร" },
+                differential: { spec: "MB 235.7 / MB 239.71 (75W-85)", capacity: "หลัง 1.0-1.2 ลิตร | หน้า 4MATIC 0.6 ลิตร" },
+                notes: "เกียร์ 9G-Tronic เปลี่ยนอ่างน้ำมันเกียร์พร้อมกรองในตัว"
+            },
+            {
+                id: "eu-bmw-1", region: "EU", brand: "BMW", model: "Series 3 / Series 5 (E36 / E46 / E90 / E60)",
+                generation: "โฉมปี 1995-2011", years: "1995-2011",
+                engine: "1.8 - 3.0 เบนซิน & 2.0 ดีเซล", fuel: "เบนซิน",
+                engineOil: { viscosity: "5W-40 / 0W-40 / 5W-30", spec: "เบนซิน: BMW LL-01 | ดีเซล: BMW LL-04", capacity: "4 สูบ: 4.25 ลิตร | 6 สูบ: 6.5 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "AT", spec: "ZF 6HP: ZF Lifeguard 6 | ZF 5HP: LT 71141 | GM: Dexron VI", capacity: "ถ่ายปกติ + กรอง: 5.0-6.0 ลิตร" },
+                differential: { spec: "API GL-5 75W-90", capacity: "เฟืองท้ายหลัง: 0.9-1.2 ลิตร" },
+                notes: "ตรวจสอบรหัสเกียร์ที่ใต้ท้องรถก่อนเลือกน้ำมันเกียร์"
+            },
+            {
+                id: "eu-bmw-2", region: "EU", brand: "BMW", model: "Series 3 / Series 5 / X1 / X3 / X5 (F30 / G20 / G30 / G01)",
+                generation: "โฉมปี 2012-2026 (รวม PHEV)", years: "2012-2026",
+                engine: "2.0 Turbo (N20 / B48) & 2.0 ดีเซล (N47 / B47)", fuel: "ดีเซล",
+                engineOil: { viscosity: "5W-30 / 0W-30 / 0W-20", spec: "BMW LL-04 / LL-12 FE / LL-17 FE+", capacity: "4 สูบ: 5.0-5.25 ลิตร | 6 สูบ: 6.5 ลิตร", interval: "ทุก 10,000-12,000 กม." },
+                transmission: { type: "AT", spec: "ZF 8HP: ZF Lifeguard 8 | ขับหน้า Aisin: ATF AW-1 | 7DCT: DCTF-1+", capacity: "ZF 8HP: ถ่ายปกติ + กรอง 5.0-5.5 ลิตร" },
+                differential: { spec: "BMW Hypoid Axle Oil G1 (75W-85)", capacity: "หลัง 0.8-1.0 ลิตร | หน้า xDrive 0.6 ลิตร" },
+                notes: "เกียร์ ZF 8HP แนะนำเปลี่ยนอ่างกรองพร้อมน้ำมันทุก 60,000-80,000 กม."
+            },
+            {
+                id: "eu-aud-1", region: "EU", brand: "Audi", model: "A4 / A5 / A6 / Q3 / Q5 / TT",
+                generation: "โฉมปี 1995-2026", years: "1995-2026",
+                engine: "1.8T / 2.0 TFSI / 2.0 TDI / 3.0 V6", fuel: "เบนซิน",
+                engineOil: { viscosity: "5W-30 / 0W-30 / 0W-20", spec: "VW 504.00 / 507.00 หรือ VW 508.00", capacity: "2.0 TFSI: 4.7-5.2 ลิตร | V6: 6.8-7.2 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "DCT", spec: "S-Tronic: G 052 529 A2 / G 052 182 A2 | 8AT: ZF Lifeguard 8", capacity: "ถ่ายปกติ: 4.5-6.0 ลิตร" },
+                differential: { spec: "Quattro: G 052 145 S2 (75W-90)", capacity: "หลัง 0.9-1.1 ลิตร | ทรานส์เฟอร์ 0.8-1.0 ลิตร" },
+                notes: "เกียร์ S-Tronic บางรุ่นแยกห้องน้ำมันคลัตช์กับห้องเฟืองเกียร์"
+            },
+            {
+                id: "eu-vw-1", region: "EU", brand: "Volkswagen", model: "Golf / Passat / Tiguan / Caravelle",
+                generation: "ทุกโฉมปี 1995-2026", years: "1995-2026",
+                engine: "1.4 TSI / 2.0 TSI / 2.0 TDI", fuel: "เบนซิน",
+                engineOil: { viscosity: "5W-30 / 0W-30 / 5W-40", spec: "VW 504.00 / 507.00", capacity: "1.4 TSI: 4.0 ลิตร | 2.0 TSI: 5.0 ลิตร | Caravelle: 7.0 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "DCT", spec: "DSG คลัตช์เปียก: G 052 182 A2 / G 055 529 A2", capacity: "DSG คลัตช์เปียก: 5.2-6.0 ลิตร" },
+                differential: { spec: "4Motion Haldex: G 060 175 A2", capacity: "Haldex: 0.7 ลิตร" },
+                notes: "DSG 7 สปีดคลัตช์แห้ง (DQ200) แยกน้ำมันห้องเกียร์กับชุดสมองกล"
+            },
+            {
+                id: "eu-por-1", region: "EU", brand: "Porsche", model: "Cayenne / Macan / Panamera / 911",
+                generation: "ทุกโฉมปี 1995-2026", years: "1995-2026",
+                engine: "2.0T / 2.9 V6 / 3.0 V6 / 4.0 V8", fuel: "เบนซิน",
+                engineOil: { viscosity: "0W-40 / 5W-40 / 0W-30 / 0W-20", spec: "Porsche A40 / C30 / C20", capacity: "Macan 2.0: 5.2 ลิตร | Cayenne/911: 7.5-8.5 ลิตร", interval: "ทุก 10,000 กม. หรือ 1 ปี" },
+                transmission: { type: "DCT", spec: "PDK คลัตช์: Pentosin FFL-3 | Tiptronic 8AT: ATF AW-1", capacity: "PDK คลัตช์: 5.2-6.5 ลิตร | ห้องเฟือง: ~3.0 ลิตร" },
+                differential: { spec: "API GL-5 75W-90", capacity: "หน้า 0.6-0.8 ลิตร | หลัง 1.0-1.2 ลิตร" },
+                notes: "เกียร์ PDK แยกห้องน้ำมันคลัตช์และห้องเฟืองเกียร์เด็ดขาด"
+            },
+            {
+                id: "eu-vol-1", region: "EU", brand: "Volvo", model: "XC40 / XC60 / XC90 / S60 / V60",
+                generation: "ทุกโฉมปี 1995-2026 (Drive-E & T8 PHEV)", years: "1995-2026",
+                engine: "2.0 Drive-E เบนซิน / D4 ดีเซล / T8 Twin Engine", fuel: "ไฮบริด",
+                engineOil: { viscosity: "Drive-E (14+): 0W-20 | รุ่นเก่า: 5W-30 / 0W-30", spec: "Volvo VCC RBS0-2AE / ACEA A5/B5", capacity: "2.0 Drive-E: 5.6-5.9 ลิตร", interval: "ทุก 10,000 กม. หรือ 1 ปี" },
+                transmission: { type: "AT", spec: "Aisin 8AT/6AT: Volvo ATF AW-1 / ATF WS", capacity: "ถ่ายปกติ: 3.5-4.0 ลิตร (ทั้งระบบ 7.2 ลิตร)" },
+                differential: { spec: "AWD Haldex: AOC Fluid | เฟืองท้ายหลัง: 75W-90", capacity: "Haldex: 0.7 ลิตร | หลัง: 0.75 ลิตร" },
+                notes: "เครื่อง Drive-E ใช้น้ำมันเครื่อง 0W-20 มาตรฐาน Volvo"
+            },
+            {
+                id: "eu-min-1", region: "EU", brand: "Mini", model: "Cooper / Cooper S / Countryman",
+                generation: "โฉม R50-R60 & F54-F60 (2001-2026)", years: "2001-2026",
+                engine: "1.5 Turbo (B38) / 2.0 Turbo (B48) / 1.6", fuel: "เบนซิน",
+                engineOil: { viscosity: "F-Series: 0W-20 / 5W-30 | R-Series: 5W-30 / 5W-40", spec: "BMW LL-01 / LL-04 / LL-17 FE+", capacity: "1.5T: 4.25 ลิตร | 2.0T: 5.25 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "DCT", spec: "7DCT (18+): DCTF-1+ | Aisin AT: ATF AW-1", capacity: "ถ่ายปกติ: 3.5-4.5 ลิตร" },
+                differential: { spec: "ALL4: API GL-5 75W-85", capacity: "เฟืองท้ายหลัง ALL4: 0.6 ลิตร" },
+                notes: "หมั่นตรวจเช็กระดับน้ำมันเครื่องเป็นระยะ"
+            },
+            {
+                id: "eu-lr-1", region: "EU", brand: "Land Rover", model: "Evoque / Velar / Discovery / Defender",
+                generation: "ทุกโฉมปี 1995-2026", years: "1995-2026",
+                engine: "2.0 Ingenium ดีเซล & เบนซิน / 3.0 V6", fuel: "ดีเซล",
+                engineOil: { viscosity: "Ingenium (16+): 0W-30 / 0W-20", spec: "STJLR.03.5007 / STJLR.51.5122", capacity: "Ingenium 2.0D: 6.5-7.0 ลิตร", interval: "ทุก 10,000 กม. หรือ 1 ปี" },
+                transmission: { type: "AT", spec: "ZF 8HP / 9HP: ZF Lifeguard 8 / 9", capacity: "ถ่ายปกติ: 4.5-5.5 ลิตร" },
+                differential: { spec: "Haldex + API GL-5 75W-90", capacity: "หน้า/หลัง: 0.8-1.1 ลิตร" },
+                notes: "ใช้สเปกน้ำมันเครื่องตรงตามรหัส STJLR สำหรับกรอง DPF"
+            },
+            {
+                id: "eu-peu-1", region: "EU", brand: "Peugeot", model: "2008 / 3008 / 5008 / 406",
+                generation: "ทุกโฉมปี 1995-2026", years: "1995-2026",
+                engine: "1.2 PureTech Turbo / 1.6 THP / 2.0 HDi", fuel: "เบนซิน",
+                engineOil: { viscosity: "1.2 PureTech: 0W-30 | 1.6 THP: 5W-30 / 0W-30", spec: "PSA B71 2312 / B71 2290", capacity: "1.2T: 3.5 ลิตร | 1.6 THP: 4.25 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "AT", spec: "Aisin EAT6 / EAT8: ATF AW-1 / AW-2", capacity: "ถ่ายปกติ: 3.0-3.5 ลิตร" },
+                differential: { spec: "ไม่มี (ขับเคลื่อนล้อหน้า)", capacity: "-" },
+                notes: "1.2 PureTech ใช้สายพานไทม์มิ่งแช่น้ำมันเครื่อง ต้องใช้ PSA B71 2312"
+            },
+            {
+                id: "eu-mg-1", region: "EU", brand: "MG", model: "MG5 / MG ZS / MG HS / MG4 EV",
+                generation: "โฉมปี 2014-2026", years: "2014-2026",
+                engine: "1.5 เบนซิน / 1.5 Turbo / MG4 EV Motor", fuel: "ไฟฟ้า",
+                engineOil: { viscosity: "เบนซิน/เทอร์โบ: 0W-20 / 5W-30 | MG4 EV: ไม่มี", spec: "API SP / ILSAC GF-6A", capacity: "1.5: 4.0 ลิตร | 1.5T: 4.5 ลิตร | EV: 0 ลิตร", interval: "ทุก 10,000 กม. หรือ EV 40,000 กม." },
+                transmission: { type: "EV Reducer", spec: "MG4 EV: EV Gear Oil | HS 7DCT: DCTF | ZS/MG5 CVT: CVTF", capacity: "MG4 EV: ~0.9 ลิตร | 7DCT: 4.5 ลิตร" },
+                differential: { spec: "รวมอยู่ในชุดเกียร์ทดรอบ / ไม่มี", capacity: "-" },
+                notes: "รถไฟฟ้า MG4 EV เปลี่ยนน้ำมันเฟืองเกียร์ทดรอบทุก 40,000 กม."
+            },
+            {
+                id: "eu-fia-1", region: "EU", brand: "Fiat", model: "500 / Panda / Ducato",
+                generation: "ทุกโฉมปี 1995-2026", years: "1995-2026",
+                engine: "1.2 / 1.4 Fire / TwinAir & 2.3 MultiJet", fuel: "เบนซิน",
+                engineOil: { viscosity: "1.2/1.4 เบนซิน: 5W-40 / 0W-30 | MultiJet: 0W-30 / 5W-30", spec: "Fiat 9.55535-S2 / DS1 / ACEA C2-C3", capacity: "1.2/1.4: 2.8-3.5 ลิตร | Ducato: ~6.0-7.0 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "MT", spec: "MT / Dualogic: Tutela Car Tech Nyx / CS Speed", capacity: "MT: 1.7-2.2 ลิตร" },
+                differential: { spec: "Ducato RWD: API GL-5 80W-90", capacity: "หลัง: ~1.5-2.0 ลิตร" },
+                notes: "ตรวจเช็กเกรดน้ำมันตามรหัสเครื่องยนต์เฉพาะ"
+            },
+            {
+                id: "eu-alf-1", region: "EU", brand: "Alfa Romeo", model: "Giulia / Stelvio / 156 / 147",
+                generation: "ทุกโฉมปี 1995-2026", years: "1995-2026",
+                engine: "2.0 Turbo (Giorgio) / 2.9 V6 / 2.0 JTD", fuel: "เบนซิน",
+                engineOil: { viscosity: "2.0 Turbo: 0W-20 / 0W-30 | 2.9 V6: 0W-40", spec: "Alfa Romeo 9.55535-DM1 / S1", capacity: "2.0 Turbo: 5.2 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "AT", spec: "Giulia/Stelvio 8AT: ZF Lifeguard 8 / Tutela", capacity: "ถ่ายปกติ: ~5.0 ลิตร" },
+                differential: { spec: "API GL-5 75W-85 / 75W-90", capacity: "หลัง: ~0.9-1.1 ลิตร" },
+                notes: "ใช้สเปกน้ำมันเครื่องสังเคราะห์แท้ตามมาตรฐานผู้ผลิต"
+            },
+
+            // --- USA (6 brands, 8 models) ---
+            {
+                id: "us-for-1", region: "US", brand: "Ford", model: "Ranger / Everest / Next-Gen / Mustang",
+                generation: "ทุกโฉมปี 1995-2026", years: "1995-2026",
+                engine: "2.2 / 3.2 Duratorq / 2.0 Bi-Turbo / 2.3T / 5.0", fuel: "ดีเซล",
+                engineOil: { viscosity: "2.2/3.2: 5W-30 | 2.0 EcoBlue: 0W-30/5W-30", spec: "ACEA A5/B5 | ACEA C2 / API CK-4 | API SP", capacity: "2.2L: 8.6 ลิตร | 3.2L: 9.8 ลิตร | 2.0 Bi-Turbo: 7.0 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "AT", spec: "6AT: Mercon LV | 10AT (10R80): Mercon ULV", capacity: "6AT: ถ่ายปกติ 4.5 ลิตร | 10AT: ถ่ายปกติ 5.5 ลิตร" },
+                differential: { spec: "API GL-5 75W-90 หรือ 80W-90", capacity: "หลัง 2.6-3.2 ลิตร | หน้า 1.2 ลิตร | ทรานส์เฟอร์ 1.5 ลิตร" },
+                notes: "เกียร์ 10 สปีดใช้ Mercon ULV เท่านั้น ห้ามใช้ Mercon LV"
+            },
+            {
+                id: "us-for-2", region: "US", brand: "Ford", model: "Focus / Fiesta / EcoSport",
+                generation: "โฉมปี 2005-2022", years: "2005-2022",
+                engine: "1.0 EcoBoost / 1.5 / 1.6 / 2.0 เบนซิน", fuel: "เบนซิน",
+                engineOil: { viscosity: "1.0 EcoBoost: 5W-20 / 5W-30 | 1.5/1.6/2.0: 5W-30 / 0W-20", spec: "WSS-M2C948-B / API SP / ILSAC GF-6A", capacity: "1.0 EcoBoost: 4.6 ลิตร | 1.5/1.6: 4.1-4.3 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "DCT", spec: "PowerShift 6DCT: Bot 349 / DCTF | 6AT: Mercon LV", capacity: "PowerShift: ~1.7-2.0 ลิตร" },
+                differential: { spec: "ไม่มี (ขับเคลื่อนล้อหน้า)", capacity: "-" },
+                notes: "1.0 EcoBoost ใช้สายพานไทม์มิ่งแช่น้ำมันเครื่อง ควรใช้น้ำมันเครื่องตรงสเปก WSS"
+            },
+            {
+                id: "us-che-1", region: "US", brand: "Chevrolet", model: "Colorado / Trailblazer",
+                generation: "โฉมปี 2004-2021 (2.5 / 2.8 Duramax)", years: "2004-2021",
+                engine: "2.5 / 2.8 Duramax ดีเซล", fuel: "ดีเซล",
+                engineOil: { viscosity: "5W-30 / 10W-30 (Duramax 12-21: 5W-30 Dexos 2)", spec: "GM Dexos 2 / API CK-4 / CJ-4", capacity: "Duramax 2.5/2.8: 5.6-6.0 ลิตร (รวมกรอง)", interval: "ทุก 10,000 กม." },
+                transmission: { type: "AT", spec: "6 สปีด (6L50): GM Dexron VI | MT: API GL-4 75W-90", capacity: "6L50: ถ่ายปกติ 4.5-5.5 ลิตร" },
+                differential: { spec: "API GL-5 75W-90 Synthetic หรือ 80W-90", capacity: "หลัง 2.2-2.6 ลิตร | หน้า 1.2 ลิตร | ทรานส์เฟอร์ 1.2 ลิตร" },
+                notes: "ใช้ Dexron VI สำหรับเกียร์อัตโนมัติ 6 สปีด"
+            },
+            {
+                id: "us-che-2", region: "US", brand: "Chevrolet", model: "Captiva / Cruze / Sonic / Optra",
+                generation: "ทุกโฉมปี 2004-2021", years: "2004-2021",
+                engine: "1.4T / 1.5T / 1.6 / 1.8 / 2.0D / 2.4", fuel: "เบนซิน",
+                engineOil: { viscosity: "5W-30 / 0W-20 (ดีเซล 2.0: 5W-30 Dexos 2)", spec: "GM Dexos 1 Gen 3 / Dexos 2", capacity: "4.0 - 5.0 ลิตร (รวมกรอง)", interval: "ทุก 10,000 กม." },
+                transmission: { type: "AT", spec: "6T40 / 6T30: GM Dexron VI | Captiva 19+ CVT: CVTF", capacity: "6T40: ถ่ายปกติ 4.5-5.0 ลิตร" },
+                differential: { spec: "AWD: API GL-5 75W-90", capacity: "เฟืองท้ายหลัง AWD: ~0.65 ลิตร" },
+                notes: "ตรวจเช็กน้ำมันเกียร์ตามระดับอุณหภูมิที่กำหนด"
+            },
+            {
+                id: "us-gmc-1", region: "US", brand: "GMC", model: "Sierra / Yukon / Terrain / Acadia",
+                generation: "ทุกโฉมปี 1995-2026", years: "1995-2026",
+                engine: "1.5T / 2.7T / 5.3 V8 / 6.2 V8 & 3.0 Duramax", fuel: "เบนซิน",
+                engineOil: { viscosity: "0W-20 / 5W-30", spec: "GM Dexos 1 Gen 3 / Dexos 2 / API SP", capacity: "4 สูบ: 4.5-5.5 ลิตร | V8: 7.5-8.0 ลิตร", interval: "ทุก 8,000-10,000 กม." },
+                transmission: { type: "AT", spec: "6AT/8AT: Dexron VI / HP | 10AT: Dexron ULV / 10L80 ATF", capacity: "ถ่ายปกติ: 5.0-6.0 ลิตร" },
+                differential: { spec: "API GL-5 75W-90 Synthetic", capacity: "หน้า 1.2-1.6 ลิตร | หลัง 2.0-2.5 ลิตร" },
+                notes: "รุ่น 10 สปีดใช้สเปกน้ำมันเกียร์ความหนืดต่ำพิเศษ (ULV)"
+            },
+            {
+                id: "us-che-1", region: "US", brand: "Chevrolet", model: "Colorado / Trailblazer / Captiva / Cruze",
+                generation: "ทุกโฉมปี 1995-2021", years: "1995-2021",
+                engine: "2.5 / 2.8 Duramax ดีเซล & 1.4T - 2.4 เบนซิน", fuel: "ดีเซล",
+                engineOil: { viscosity: "5W-30 (Duramax Dexos 2 / เบนซิน Dexos 1 Gen 3)", spec: "GM Dexos 2 / GM Dexos 1 Gen 3", capacity: "Duramax: 5.6-6.0 ลิตร | Cruze/Captiva: 4.5 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "AT", spec: "6 สปีด (6L50 / 6T40): GM Dexron VI", capacity: "ถ่ายปกติ: 4.5-5.0 ลิตร" },
+                differential: { spec: "API GL-5 75W-90 Synthetic", capacity: "หลัง 2.2-2.6 ลิตร | หน้า 1.2 ลิตร" },
+                notes: "ใช้ Dexron VI สำหรับเกียร์ 6 สปีด"
+            },
+            {
+                id: "us-jee-1", region: "US", brand: "Jeep", model: "Wrangler / Grand Cherokee / Cherokee",
+                generation: "ทุกโฉมปี 1995-2026", years: "1995-2026",
+                engine: "2.0 Turbo / 3.6 Pentastar V6 / 4.0L", fuel: "เบนซิน",
+                engineOil: { viscosity: "2.0T: 5W-30 | 3.6 V6: 0W-20 | 4.0L: 10W-30", spec: "API SP / MS-6395 / MS-13340", capacity: "2.0T: 4.7 ลิตร | 3.6 V6: 5.7 ลิตร", interval: "ทุก 8,000-10,000 กม." },
+                transmission: { type: "AT", spec: "8AT: ZF 8&9 Speed ATF | รุ่นเก่า: Mopar ATF+4", capacity: "8AT: ถ่ายปกติ 5.0 ลิตร" },
+                differential: { spec: "API GL-5 75W-90 (งานหนัก/Rubicon: 75W-140)", capacity: "หน้า 1.0-1.3 ลิตร | หลัง 1.6-2.2 ลิตร" },
+                notes: "ตรวจสอบสเปกเฟืองท้าย LSD/Rubicon ก่อนเติม"
+            },
+            {
+                id: "us-dod-1", region: "US", brand: "Dodge / RAM", model: "RAM 1500 / Challenger / Charger",
+                generation: "ทุกโฉมปี 1995-2026", years: "1995-2026",
+                engine: "3.6 V6 / 5.7 HEMI V8 / 6.7 Cummins", fuel: "เบนซิน",
+                engineOil: { viscosity: "5.7 HEMI: 5W-20 | 6.7 Cummins: 15W-40 / 5W-40", spec: "API SP / MS-6395 / CK-4", capacity: "5.7 HEMI: 6.6 ลิตร | 6.7 ดีเซล: 11.4 ลิตร", interval: "ทุก 8,000-10,000 กม." },
+                transmission: { type: "AT", spec: "TorqueFlite 8AT: Mopar 8&9 Speed ATF", capacity: "ถ่ายปกติ: 5.5 ลิตร" },
+                differential: { spec: "หน้า 75W-90 / หลัง 75W-140 Synthetic", capacity: "หลัง 2.2-2.6 ลิตร" },
+                notes: "5.7 HEMI มีระบบตัดลูกสูบ MDS แนะนำ 5W-20"
+            },
+            {
+                id: "us-tes-1", region: "US", brand: "Tesla", model: "Model 3 / Model Y / Model S / Model X",
+                generation: "รถยนต์ไฟฟ้า 100% (2012-2026)", years: "2012-2026",
+                engine: "Single / Dual Motor EV Drive Unit", fuel: "ไฟฟ้า",
+                engineOil: { viscosity: "ไม่มี (รถยนต์ไฟฟ้า 100%)", spec: "ไม่ต้องใช้น้ำมันเครื่อง", capacity: "0 ลิตร", interval: "-" },
+                transmission: { type: "EV Reducer", spec: "Tesla ATF-9 / Pentosin ATF 9", capacity: "หลัง: 1.3-1.6 ลิตร | หน้า: 1.0-1.2 ลิตร" },
+                differential: { spec: "รวมอยู่ในชุด Drive Unit (มีไส้กรองน้ำมันเกียร์)", capacity: "แนะนำเปลี่ยนทุก 80,000-100,000 กม." },
+                notes: "เปลี่ยนน้ำมัน Drive Unit พร้อมไส้กรองน้ำมันเกียร์"
+            },
+
+            // --- KOREA & CHINA (9 brands, 18 models) ---
+            {
+                id: "krcn-hyu-1", region: "KR-CN", brand: "Hyundai", model: "H-1 / Grand Starex",
+                generation: "โฉมปี 2008-2021 (2.5 CRDi)", years: "2008-2021",
+                engine: "2.5 CRDi ดีเซล (D4CB)", fuel: "ดีเซล",
+                engineOil: { viscosity: "5W-30 / 10W-30 / 5W-40", spec: "API CK-4 / CJ-4 / CI-4 / ACEA C3", capacity: "7.4 ลิตร (รวมกรอง)", interval: "ทุก 10,000 กม." },
+                transmission: { type: "AT", spec: "5AT: Hyundai ATF RED-1 | MT: API GL-4 75W-85", capacity: "5AT: ถ่ายปกติ ~3.8-4.2 ลิตร (ทั้งระบบ 10.6 ลิตร)" },
+                differential: { spec: "เฟืองท้ายขับหลัง: API GL-5 80W-90 / 75W-90", capacity: "เฟืองท้ายหลัง: ~1.8 ลิตร" },
+                notes: "เกียร์ 5AT ของ H-1 ใช้ ATF RED-1 โดยเฉพาะ"
+            },
+            {
+                id: "krcn-hyu-2", region: "KR-CN", brand: "Hyundai", model: "Staria / Tucson / IONIQ 5 / IONIQ 6",
+                generation: "โฉมปี 2021-2026 (2.2 CRDi / Hybrid / EV)", years: "2021-2026",
+                engine: "2.2 CRDi ดีเซล & IONIQ 5/6 EV", fuel: "ดีเซล",
+                engineOil: { viscosity: "Staria 2.2D (DPF): 0W-30 / 5W-30 | EV: ไม่มี", spec: "ACEA C2 / C3 / API CK-4", capacity: "Staria: 6.5 ลิตร | IONIQ 5/6: 0 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "AT", spec: "Staria 8AT: ATF SP-IV-RR | IONIQ 5/6 EV: SP4-M1", capacity: "Staria: ~4.2 ลิตร | IONIQ: ~3.2 ลิตร" },
+                differential: { spec: "AWD: API GL-5 75W-85 | EV: รวมในชุด Drive Unit", capacity: "AWD หลัง: ~0.65 ลิตร" },
+                notes: "Staria ดีเซลมีระบบกรองไอเสีย DPF ควรใช้ ACEA C2/C3"
+            },
+            {
+                id: "krcn-kia-1", region: "KR-CN", brand: "Kia", model: "Carnival / Grand Carnival / Sorento / EV6 / EV9",
+                generation: "ทุกโฉมปี 1995-2026", years: "1995-2026",
+                engine: "2.2 CRDi ดีเซล / Hybrid / EV6 / EV9", fuel: "ดีเซล",
+                engineOil: { viscosity: "Grand Carnival: 5W-30 C3 | Carnival (21+): 0W-30/5W-30 C2/C3", spec: "ACEA C2 / C3 / API CK-4", capacity: "Grand Carnival: 6.5 ลิตร | Carnival 21+: 5.6 ลิตร", interval: "ทุก 10,000 กม." },
+                transmission: { type: "AT", spec: "6AT: ATF SP-IV | 8AT: ATF SP-IV-RR | EV6/EV9: SP4-M1", capacity: "ถ่ายปกติ: 3.8-4.5 ลิตร" },
+                differential: { spec: "AWD: API GL-5 75W-85", capacity: "เฟืองท้ายหลัง AWD: 0.65 ลิตร" },
+                notes: "Carnival โฉมใหม่ 2021+ ใช้ความจุน้ำมันเครื่อง 5.6 ลิตร"
+            },
+            {
+                id: "krcn-byd-1", region: "KR-CN", brand: "BYD", model: "Atto 3 / Dolphin",
+                generation: "โฉม EV (2022-2026)", years: "2022-2026",
+                engine: "Permanent Magnet Synchronous Motor (EV 100%)", fuel: "ไฟฟ้า",
+                engineOil: { viscosity: "ไม่มี (รถยนต์ไฟฟ้า 100%)", spec: "ไม่ต้องใช้น้ำมันเครื่อง", capacity: "0 ลิตร", interval: "-" },
+                transmission: { type: "EV Reducer", spec: "BYD EV Gear Oil (BOT 350 M3 / ATF-9)", capacity: "Atto 3: ~0.75-0.8 ลิตร | Dolphin: ~0.75 ลิตร" },
+                differential: { spec: "รวมอยู่ในชุดเฟืองทดรอบมอเตอร์", capacity: "แนะนำเปลี่ยนทุก 40,000 กม." },
+                notes: "เปลี่ยนน้ำมันเกียร์ทดรอบรถไฟฟ้าทุก 40,000 กม."
+            },
+            {
+                id: "krcn-byd-2", region: "KR-CN", brand: "BYD", model: "Seal / Sealion 6 DM-i / Sealion 7",
+                generation: "โฉมปี 2023-2026 (EV & DM-i Super Hybrid)", years: "2023-2026",
+                engine: "EV Motor & 1.5 DM-i Hybrid", fuel: "ไฮบริด",
+                engineOil: { viscosity: "EV: ไม่มี | Sealion 6 DM-i: 0W-20", spec: "DM-i: API SP / ILSAC GF-6A", capacity: "EV: 0 ลิตร | Sealion 6 DM-i: ~3.6 ลิตร", interval: "EV: ทุก 40,000 กม. | DM-i: ทุก 10,000 กม." },
+                transmission: { type: "EV Reducer", spec: "EV: EV Gear Oil | DM-i EHS: EHSF-2LV", capacity: "Seal RWD: ~0.85 ลิตร | AWD: หน้า ~0.85 / หลัง ~0.65 ลิตร" },
+                differential: { spec: "รวมอยู่ในชุดเฟืองทดรอบ / EHS", capacity: "-" },
+                notes: "DM-i Hybrid มีทั้งน้ำมันเครื่องและน้ำมันชุดขับเคลื่อน EHS"
+            },
+            {
+                id: "krcn-gwm-1", region: "KR-CN", brand: "GWM (Haval / Tank / ORA)", model: "Haval H6 / Jolion HEV",
+                generation: "โฉมปี 2021-2026 (Hybrid DHT)", years: "2021-2026",
+                engine: "1.5 Turbo Hybrid (DHT)", fuel: "ไฮบริด",
+                engineOil: { viscosity: "0W-20 / 5W-30", spec: "API SP / ILSAC GF-6A", capacity: "4.0 - 4.3 ลิตร (รวมกรอง)", interval: "ทุก 10,000 กม." },
+                transmission: { type: "e-CVT", spec: "GWM DHT Dedicated Hybrid Fluid", capacity: "DHT: ~3.2-3.6 ลิตร" },
+                differential: { spec: "ไม่มี (ขับเคลื่อนล้อหน้า)", capacity: "-" },
+                notes: "ระบบเกียร์ไฮบริด DHT ใช้เฉพาะน้ำมันเกียร์สูตรไฮบริด"
+            },
+            {
+                id: "krcn-gwm-2", region: "KR-CN", brand: "GWM (Haval / Tank / ORA)", model: "Tank 300 / Tank 500 / ORA Good Cat",
+                generation: "โฉมปี 2021-2026 (HEV / EV)", years: "2021-2026",
+                engine: "2.0T HEV & ORA EV Motor", fuel: "ไฮบริด",
+                engineOil: { viscosity: "Tank 300/500: 0W-20 | ORA EV: ไม่มี", spec: "API SP / ILSAC GF-6A", capacity: "Tank 300/500: ~5.2 ลิตร | ORA: 0 ลิตร", interval: "ทุก 10,000 กม. (ORA เกียร์ทุก 40,000 กม.)" },
+                transmission: { type: "AT", spec: "Tank 9HAT: 9AT Fluid | ORA: EV Gear Oil", capacity: "Tank: ~5.5 ลิตร | ORA: ~0.8 ลิตร" },
+                differential: { spec: "Tank 300/500 (4WD): API GL-5 75W-90", capacity: "หลัง ~1.8 ลิตร | หน้า ~1.1 ลิตร | ทรานส์เฟอร์ ~1.4 ลิตร" },
+                notes: "รถออฟโรด 4WD ตรวจเช็กน้ำมันเฟืองท้ายและทรานส์เฟอร์ทุก 40,000 กม."
+            },
+            {
+                id: "krcn-che-1", region: "KR-CN", brand: "Chery / Omoda / Jaecoo", model: "Omoda C5 EV / Jaecoo 6 EV / Jaecoo 7 PHEV",
+                generation: "โฉมปี 2008-2026", years: "2008-2026",
+                engine: "1.5T / 1.6 TGDI / PHEV / EV Motor", fuel: "ไฟฟ้า",
+                engineOil: { viscosity: "เบนซิน/เทอร์โบ: 0W-20 / 5W-30 | EV: ไม่มี", spec: "API SP / ACEA C5", capacity: "1.5T/1.6T: 4.3-4.7 ลิตร | EV: 0 ลิตร", interval: "ทุก 10,000 กม. หรือ EV 40,000 กม." },
+                transmission: { type: "EV Reducer", spec: "EV Reducer Oil (75W) | 7DCT: DCTF", capacity: "EV Drive Unit: ~0.85-1.0 ลิตร | 7DCT: 4.2 ลิตร" },
+                differential: { spec: "Jaecoo 6 AWD: EV Reducer Oil หน้า-หลัง", capacity: "หน้า 0.85 ลิตร / หลัง 0.85 ลิตร" },
+                notes: "ตรวจเช็กน้ำมันเฟืองขับเคลื่อน EV ตามระยะ"
+            },
+            {
+                id: "krcn-net-1", region: "KR-CN", brand: "Neta", model: "Neta V / Neta V-II / Neta X",
+                generation: "รถยนต์ไฟฟ้า 100% (2022-2026)", years: "2022-2026",
+                engine: "Permanent Magnet Motor (EV 100%)", fuel: "ไฟฟ้า",
+                engineOil: { viscosity: "ไม่มี (รถยนต์ไฟฟ้า 100%)", spec: "ไม่ต้องใช้น้ำมันเครื่อง", capacity: "0 ลิตร", interval: "-" },
+                transmission: { type: "EV Reducer", spec: "น้ำมันเกียร์ทดรอบ Single-Speed (ATF-9 / Dexron VI)", capacity: "Neta V/V-II: ~0.7 ลิตร | Neta X: ~0.85 ลิตร" },
+                differential: { spec: "รวมอยู่ในชุดขับเคลื่อนหน้า", capacity: "แนะนำเปลี่ยนทุก 40,000 กม." },
+                notes: "ไม่มีน้ำมันเครื่อง แต่มีน้ำมันเฟืองเกียร์ทดรอบและน้ำยาหล่อเย็น"
+            },
+            {
+                id: "krcn-xpe-1", region: "KR-CN", brand: "XPeng", model: "G6 / X9",
+                generation: "รถยนต์ไฟฟ้า 100% (2024-2026)", years: "2024-2026",
+                engine: "Electric Drive Unit (RWD / AWD)", fuel: "ไฟฟ้า",
+                engineOil: { viscosity: "ไม่มี (รถยนต์ไฟฟ้า 100%)", spec: "ไม่ต้องใช้น้ำมันเครื่อง", capacity: "0 ลิตร", interval: "-" },
+                transmission: { type: "EV Reducer", spec: "EV Drive Unit Gear Oil", capacity: "ต่อชุดขับเคลื่อน: ~0.8-1.2 ลิตร" },
+                differential: { spec: "รวมอยู่ในชุด Drive Unit", capacity: "แนะนำเปลี่ยนตามคู่มือ" },
+                notes: "ตรวจสอบสเปกน้ำมันชุดขับเคลื่อนตามรหัสมอเตอร์"
+            },
+            {
+                id: "krcn-dee-1", region: "KR-CN", brand: "Deepal (Changan)", model: "Deepal S07 / L07 / E07",
+                generation: "โฉมปี 2023-2026 (EV & REEV)", years: "2023-2026",
+                engine: "EV Motor & 1.5 Range Extender", fuel: "ไฟฟ้า",
+                engineOil: { viscosity: "EV: ไม่มี | REEV: 0W-20", spec: "REEV: API SP / ILSAC GF-6A", capacity: "EV: 0 ลิตร | REEV: ~3.5 ลิตร", interval: "EV เกียร์: ทุก 40,000 กม." },
+                transmission: { type: "EV Reducer", spec: "EV Reducer Gear Oil", capacity: "~0.8-1.0 ลิตร" },
+                differential: { spec: "รวมอยู่ในชุดเกียร์ทดรอบ", capacity: "-" },
+                notes: "รุ่น REEV มีเครื่องยนต์ปั่นไฟ ควรเปลี่ยนน้ำมันเครื่องตามระยะ"
+            },
+            {
+                id: "krcn-zee-1", region: "KR-CN", brand: "Zeekr", model: "Zeekr X / Zeekr 009",
+                generation: "รถยนต์ไฟฟ้า 100% (2024-2026)", years: "2024-2026",
+                engine: "Electric Drive Unit (RWD / AWD)", fuel: "ไฟฟ้า",
+                engineOil: { viscosity: "ไม่มี (รถยนต์ไฟฟ้า 100%)", spec: "ไม่ต้องใช้น้ำมันเครื่อง", capacity: "0 ลิตร", interval: "-" },
+                transmission: { type: "EV Reducer", spec: "EV Gear Oil (BOT 350 M3 / ATF-9)", capacity: "หน้า/หลัง: ~0.9-1.3 ลิตร" },
+                differential: { spec: "รวมอยู่ในชุด Drive Unit", capacity: "แนะนำเปลี่ยนทุก 40,000-60,000 กม." },
+                notes: "ใช้สเปกน้ำมันเฟืองเกียร์รถไฟฟ้าตามมาตรฐาน Geely/Zeekr"
+            }
+        ];
+
+        const STORAGE_KEY = "autofluid_global_v4_data";
+        const MIN_EXPECTED_MODELS = 65;
+
+        // Application State
+        let vehicles = [];
+        let compareList = [];
+        let isCompareOpen = false;
+        let selectedRegion = "";
+        let currentPage = 1;
+        let itemsPerPage = 12;
+
+        // =====================================================================
+        // STARTUP & GUARANTEED DATA LOADING (>= 65 MODELS AUTO-SEED)
+        // =====================================================================
+        function initApp() {
+            loadVehiclesSafe();
+            refreshAllUI();
+        }
+
+        function loadVehiclesSafe() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    vehicles = cloneBuiltIn();
+                    saveVehiclesSafe();
+                    return;
+                }
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed) || parsed.length < MIN_EXPECTED_MODELS) {
+                    vehicles = cloneBuiltIn();
+                    saveVehiclesSafe();
+                    return;
+                }
+                vehicles = parsed;
+            } catch (err) {
+                console.warn("Storage corrupted, falling back to built-in dataset:", err);
+                vehicles = cloneBuiltIn();
+                saveVehiclesSafe();
+            }
+        }
+
+        function saveVehiclesSafe() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(vehicles));
+            } catch (err) {
+                console.warn("Could not save to localStorage:", err);
+            }
+        }
+
+        function cloneBuiltIn() {
+            return JSON.parse(JSON.stringify(BUILT_IN_VEHICLES));
+        }
+
+        function loadBuiltInDataset(notify = false) {
+            vehicles = cloneBuiltIn();
+            compareList = [];
+            isCompareOpen = false;
+            currentPage = 1;
+            saveVehiclesSafe();
+            refreshAllUI();
+            if (notify) {
+                showToast(`โหลดข้อมูลมาตรฐานสำเร็จ (${vehicles.length} รุ่น จาก 34 ยี่ห้อ)`);
+            }
+        }
+
+        function refreshAllUI() {
+            document.getElementById("db-total-count").textContent = vehicles.length;
+            populateBrandFilter();
+            populateModelFilter();
+            populateGenFilter();
+            renderBrandChips();
+            updateCompareUI();
+            renderResults();
+        }
+
+        // =====================================================================
+        // TOAST & ESCAPE HELPERS
+        // =====================================================================
+        let toastTimer = null;
+        function showToast(message, isError = false) {
+            const toast = document.getElementById("toast");
+            const icon = document.getElementById("toast-icon");
+            const msg = document.getElementById("toast-msg");
+
+            msg.textContent = message;
+            icon.className = isError
+                ? "fa-solid fa-circle-exclamation text-rose-400 text-lg"
+                : "fa-solid fa-circle-check text-amber-400 text-lg";
+
+            toast.classList.remove("translate-y-20", "opacity-0");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add("translate-y-20", "opacity-0");
+            }, 2800);
+        }
+
+        function escapeHTML(val) {
+            if (val === null || val === undefined) return "";
+            return String(val)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        // =====================================================================
+        // FILTERS & SEARCH
+        // =====================================================================
+        function selectRegion(region) {
+            selectedRegion = region;
+            currentPage = 1;
+
+            document.querySelectorAll(".region-tab").forEach(btn => {
+                if (btn.dataset.region === region) {
+                    btn.className = "region-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 text-slate-950 transition cursor-pointer";
+                } else {
+                    btn.className = "region-tab px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer";
+                }
+            });
+
+            document.getElementById("filter-brand").value = "";
+            populateBrandFilter();
+            populateModelFilter();
+            populateGenFilter();
+            renderBrandChips();
+            renderResults();
+        }
+
+        function populateBrandFilter() {
+            const brandSelect = document.getElementById("filter-brand");
+            const prev = brandSelect.value;
+            const source = selectedRegion ? vehicles.filter(v => (v.region || "JP") === selectedRegion) : vehicles;
+            const brands = [...new Set(source.map(v => v.brand))].sort();
+
+            brandSelect.innerHTML = '<option value="">ทุกยี่ห้อ (All Brands)</option>';
+            brands.forEach(b => {
+                const count = source.filter(v => v.brand === b).length;
+                const opt = document.createElement("option");
+                opt.value = b;
+                opt.textContent = `${b} (${count})`;
+                brandSelect.appendChild(opt);
+            });
+            if (brands.includes(prev)) brandSelect.value = prev;
+        }
+
+        function onBrandChange() {
+            currentPage = 1;
+            populateModelFilter();
+            populateGenFilter();
+            updateBrandChipsActive();
+            renderResults();
+        }
+
+        function populateModelFilter() {
+            const brand = document.getElementById("filter-brand").value;
+            const modelSelect = document.getElementById("filter-model");
+            const prev = modelSelect.value;
+
+            let list = vehicles;
+            if (selectedRegion) list = list.filter(v => (v.region || "JP") === selectedRegion);
+            if (brand) list = list.filter(v => v.brand === brand);
+
+            const models = [...new Set(list.map(v => v.model))].sort();
+            modelSelect.innerHTML = '<option value="">ทุกรุ่น (All Models)</option>';
+            models.forEach(m => {
+                const opt = document.createElement("option");
+                opt.value = m;
+                opt.textContent = m;
+                modelSelect.appendChild(opt);
+            });
+            if (models.includes(prev)) modelSelect.value = prev;
+        }
+
+        function onModelChange() {
+            currentPage = 1;
+            populateGenFilter();
+            renderResults();
+        }
+
+        function populateGenFilter() {
+            const brand = document.getElementById("filter-brand").value;
+            const model = document.getElementById("filter-model").value;
+            const genSelect = document.getElementById("filter-gen");
+            const prev = genSelect.value;
+
+            let list = vehicles;
+            if (selectedRegion) list = list.filter(v => (v.region || "JP") === selectedRegion);
+            if (brand) list = list.filter(v => v.brand === brand);
+            if (model) list = list.filter(v => v.model === model);
+
+            const gens = [...new Set(list.map(v => v.generation))];
+            genSelect.innerHTML = '<option value="">ทุกโฉม / ทุกปี (1995-2026)</option>';
+            gens.forEach(g => {
+                const opt = document.createElement("option");
+                opt.value = g;
+                opt.textContent = g;
+                genSelect.appendChild(opt);
+            });
+            if (gens.includes(prev)) genSelect.value = prev;
+        }
+
+        function renderBrandChips() {
+            const container = document.getElementById("brand-chips");
+            const source = selectedRegion ? vehicles.filter(v => (v.region || "JP") === selectedRegion) : vehicles;
+            const brands = [...new Set(source.map(v => v.brand))].sort();
+
+            container.innerHTML = "";
+            brands.forEach(brand => {
+                const count = source.filter(v => v.brand === brand).length;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.dataset.brand = brand;
+                btn.innerHTML = `${escapeHTML(brand)} <span class="opacity-60 font-mono text-[10px]">(${count})</span>`;
+                btn.onclick = () => {
+                    const sel = document.getElementById("filter-brand");
+                    sel.value = sel.value === brand ? "" : brand;
+                    onBrandChange();
+                };
+                container.appendChild(btn);
+            });
+            updateBrandChipsActive();
+        }
+
+        function updateBrandChipsActive() {
+            const activeBrand = document.getElementById("filter-brand").value;
+            document.querySelectorAll(".brand-chip").forEach(btn => {
+                if (btn.dataset.brand === activeBrand) {
+                    btn.className = "brand-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 border border-amber-400 transition cursor-pointer";
+                } else {
+                    btn.className = "brand-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer";
+                }
+            });
+        }
+
+        function handleFilterChange() {
+            currentPage = 1;
+            const q = document.getElementById("quick-search").value;
+            document.getElementById("clear-search-btn").classList.toggle("hidden", q.length === 0);
+            renderResults();
+        }
+
+        function clearSearchInput() {
+            document.getElementById("quick-search").value = "";
+            document.getElementById("clear-search-btn").classList.add("hidden");
+            currentPage = 1;
+            renderResults();
+        }
+
+        function resetFilters() {
+            document.getElementById("quick-search").value = "";
+            document.getElementById("clear-search-btn").classList.add("hidden");
+            document.getElementById("filter-type").value = "";
+            selectRegion("");
+        }
+
+        function getFilteredVehicles() {
+            const q = document.getElementById("quick-search").value.trim().toLowerCase();
+            const brand = document.getElementById("filter-brand").value;
+            const model = document.getElementById("filter-model").value;
+            const gen = document.getElementById("filter-gen").value;
+            const type = document.getElementById("filter-type").value;
+
+            return vehicles.filter(v => {
+                if (selectedRegion && (v.region || "JP") !== selectedRegion) return false;
+                if (brand && v.brand !== brand) return false;
+                if (model && v.model !== model) return false;
+                if (gen && v.generation !== gen) return false;
+
+                if (type) {
+                    const fuelMatch = v.fuel === type;
+                    const transMatch = (v.transmission?.type || "").toUpperCase().includes(type.toUpperCase());
+                    if (!fuelMatch && !transMatch) return false;
+                }
+
+                if (q) {
+                    const hay = [
+                        v.region, v.brand, v.model, v.generation, v.years, v.engine, v.fuel,
+                        v.engineOil?.viscosity, v.engineOil?.spec, v.engineOil?.capacity,
+                        v.transmission?.type, v.transmission?.spec, v.transmission?.capacity,
+                        v.differential?.spec, v.differential?.capacity, v.notes
+                    ].join(" ").toLowerCase();
+
+                    const words = q.split(/\s+/);
+                    if (!words.every(w => hay.includes(w))) return false;
+                }
+                return true;
+            });
+        }
+
+        // =====================================================================
+        // RENDER CARDS & PAGINATION
+        // =====================================================================
+        function onPerPageChange() {
+            itemsPerPage = parseInt(document.getElementById("per-page-select").value, 10) || 12;
+            currentPage = 1;
+            renderResults();
+        }
+
+        function goToPage(p) {
+            currentPage = p;
+            renderResults();
+            window.scrollTo({ top: 160, behavior: "smooth" });
+        }
+
+        function renderPagination(totalItems, totalPages) {
+            const topEl = document.getElementById("pagination-controls");
+            const botEl = document.getElementById("pagination-controls-bottom");
+
+            if (totalItems === 0) {
+                topEl.innerHTML = "";
+                botEl.innerHTML = "";
+                return;
+            }
+            if (totalPages <= 1) {
+                topEl.innerHTML = `<span class="text-slate-400">ทั้งหมด ${totalItems} รุ่น</span>`;
+                botEl.innerHTML = "";
+                return;
+            }
+
+            const html = `
+                <button type="button" onclick="goToPage(${Math.max(1, currentPage - 1)})" ${currentPage === 1 ? "disabled" : ""}
+                    class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 border border-slate-700 cursor-pointer">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <span class="px-2 text-slate-300 font-mono">หน้า ${currentPage} / ${totalPages}</span>
+                <button type="button" onclick="goToPage(${Math.min(totalPages, currentPage + 1)})" ${currentPage === totalPages ? "disabled" : ""}
+                    class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 border border-slate-700 cursor-pointer">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            `;
+            topEl.innerHTML = html;
+            botEl.innerHTML = html;
+        }
+
+        function renderResults() {
+            const filtered = getFilteredVehicles();
+            const container = document.getElementById("results-container");
+            const emptyState = document.getElementById("empty-state");
+
+            document.getElementById("total-records-badge").textContent = filtered.length;
+            container.innerHTML = "";
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove("hidden");
+                renderPagination(0, 0);
+                return;
+            }
+            emptyState.classList.add("hidden");
+
+            const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const start = (currentPage - 1) * itemsPerPage;
+            const slice = filtered.slice(start, start + itemsPerPage);
+            renderPagination(filtered.length, totalPages);
+
+            slice.forEach(car => {
+                const isCompared = compareList.includes(car.id);
+                let fuelStyle = "bg-sky-500/15 text-sky-300 border-sky-500/30";
+                if (car.fuel === "ดีเซล") fuelStyle = "bg-amber-500/15 text-amber-300 border-amber-500/30";
+                else if (car.fuel === "ไฮบริด") fuelStyle = "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+                else if (car.fuel === "ไฟฟ้า") fuelStyle = "bg-purple-500/15 text-purple-300 border-purple-500/30";
+
+                const regionTag = { JP: "JP", EU: "EU", US: "US", "KR-CN": "KR/CN" }[car.region || "JP"] || "GLOBAL";
+
+                const card = document.createElement("article");
+                card.className = "bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden shadow-lg flex flex-col justify-between transition";
+
+                card.innerHTML = `
+                    <div>
+                        <div class="bg-slate-850/90 px-5 py-4 border-b border-slate-800 flex items-start justify-between gap-3">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                                    <span class="text-[10px] font-mono font-bold bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded border border-slate-700">${regionTag}</span>
+                                    <span class="text-xs font-bold bg-amber-500/15 text-amber-400 px-2 py-0.5 rounded-md border border-amber-500/25">${escapeHTML(car.brand)}</span>
+                                    <span class="text-xs font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md">${escapeHTML(car.years)}</span>
+                                    <span class="text-xs font-medium px-2 py-0.5 rounded-md border ${fuelStyle}">${escapeHTML(car.fuel)}</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-white leading-snug">${escapeHTML(car.model)}</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">${escapeHTML(car.generation)} • <span class="text-slate-300">${escapeHTML(car.engine)}</span></p>
+                            </div>
+
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="toggleCompareItem('${car.id}')" title="เปรียบเทียบ"
+                                    class="p-2 rounded-lg border text-xs transition cursor-pointer ${isCompared ? "bg-sky-500 text-slate-950 border-sky-400 font-bold" : "bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700"}">
+                                    <i class="fa-solid fa-code-compare"></i>
+                                </button>
+                                <button type="button" onclick="openPrintModal('${car.id}')" title="พิมพ์ใบสรุปสเปก"
+                                    class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs transition cursor-pointer">
+                                    <i class="fa-solid fa-print"></i>
+                                </button>
+                                <button type="button" onclick="openEditModal('${car.id}')" title="แก้ไข"
+                                    class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 text-xs transition cursor-pointer">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button type="button" onclick="deleteVehicle('${car.id}')" title="ลบ"
+                                    class="p-2 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 border border-slate-700 text-xs transition cursor-pointer">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-5 space-y-3.5 text-xs">
+                            <div class="bg-slate-950/75 rounded-xl p-3.5 border border-amber-500/20 space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-bold uppercase tracking-wider text-amber-400"><i class="fa-solid fa-oil-can mr-1"></i>น้ำมันเครื่อง</span>
+                                    <span class="font-mono font-bold bg-amber-500 text-slate-950 px-2.5 py-0.5 rounded-lg">${escapeHTML(car.engineOil?.viscosity)}</span>
+                                </div>
+                                <div><span class="text-slate-500">มาตรฐาน:</span> <span class="text-slate-200 font-medium">${escapeHTML(car.engineOil?.spec)}</span></div>
+                                <div><span class="text-slate-500">ความจุ:</span> <span class="text-amber-300 font-semibold">${escapeHTML(car.engineOil?.capacity)}</span></div>
+                                <div class="text-slate-400">ระยะเปลี่ยนถ่าย: <strong class="text-slate-200">${escapeHTML(car.engineOil?.interval)}</strong></div>
+                            </div>
+
+                            <div class="bg-slate-950/75 rounded-xl p-3.5 border border-sky-500/20 space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-bold uppercase tracking-wider text-sky-400"><i class="fa-solid fa-gears mr-1"></i>น้ำมันเกียร์</span>
+                                    <span class="font-mono font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded-md">${escapeHTML(car.transmission?.type)}</span>
+                                </div>
+                                <div><span class="text-slate-500">สเปก:</span> <span class="text-sky-300 font-semibold">${escapeHTML(car.transmission?.spec)}</span></div>
+                                <div><span class="text-slate-500">ความจุ:</span> <span class="text-slate-200">${escapeHTML(car.transmission?.capacity)}</span></div>
+                            </div>
+
+                            <div class="bg-slate-950/75 rounded-xl p-3.5 border border-emerald-500/20 space-y-1">
+                                <div class="font-bold uppercase tracking-wider text-emerald-400"><i class="fa-solid fa-dharmachakra mr-1"></i>เฟืองท้าย & ทรานส์เฟอร์</div>
+                                <div><span class="text-slate-500">สเปก:</span> <span class="text-emerald-300 font-medium">${escapeHTML(car.differential?.spec)}</span></div>
+                                ${car.differential?.capacity && car.differential.capacity !== "-" ? `<div><span class="text-slate-500">ความจุ:</span> <span class="text-slate-200">${escapeHTML(car.differential.capacity)}</span></div>` : ""}
+                            </div>
+                        </div>
+                    </div>
+
+                    ${car.notes ? `
+                    <div class="px-5 py-3 bg-rose-950/25 border-t border-rose-900/30 text-xs text-rose-200 flex items-start gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-400 mt-0.5 shrink-0"></i>
+                        <span><strong>หมายเหตุช่าง:</strong> ${escapeHTML(car.notes)}</span>
+                    </div>` : ""}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // =====================================================================
+        // COMPARE MODE
+        // =====================================================================
+        function toggleCompareItem(id) {
+            const idx = compareList.indexOf(id);
+            if (idx > -1) {
+                compareList.splice(idx, 1);
+                showToast("นำออกจากรายการเปรียบเทียบแล้ว");
+            } else {
+                if (compareList.length >= 2) compareList.shift();
+                compareList.push(id);
+                isCompareOpen = true;
+                showToast("เพิ่มเข้าหน้าต่างเปรียบเทียบแล้ว");
+            }
+            updateCompareUI();
+            renderResults();
+        }
+
+        function toggleCompareDrawer() {
+            isCompareOpen = !isCompareOpen;
+            updateCompareUI();
+        }
+
+        function clearCompare() {
+            compareList = [];
+            isCompareOpen = false;
+            updateCompareUI();
+            renderResults();
+        }
+
+        function updateCompareUI() {
+            document.getElementById("compare-count").textContent = compareList.length;
+            const panel = document.getElementById("compare-panel");
+            const grid = document.getElementById("compare-grid");
+
+            if (isCompareOpen && compareList.length > 0) {
+                panel.classList.remove("hidden");
+            } else {
+                panel.classList.add("hidden");
+            }
+
+            grid.innerHTML = "";
+            compareList.forEach(id => {
+                const car = vehicles.find(v => v.id === id);
+                if (!car) return;
+
+                const col = document.createElement("div");
+                col.className = "bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5 text-xs";
+                col.innerHTML = `
+                    <div class="flex justify-between items-start border-b border-slate-800 pb-2">
+                        <div>
+                            <span class="text-amber-400 font-bold">${escapeHTML(car.brand)}</span>
+                            <h4 class="text-base font-bold text-white">${escapeHTML(car.model)}</h4>
+                            <p class="text-slate-400">${escapeHTML(car.generation)} (${escapeHTML(car.years)})</p>
+                        </div>
+                        <button type="button" onclick="toggleCompareItem('${car.id}')" class="text-slate-500 hover:text-rose-400 cursor-pointer">
+                            <i class="fa-solid fa-xmark text-base"></i>
+                        </button>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-slate-900 border border-amber-500/20">
+                        <div class="text-amber-400 font-bold">น้ำมันเครื่อง: ${escapeHTML(car.engineOil?.viscosity)}</div>
+                        <div class="text-slate-300">มาตรฐาน: ${escapeHTML(car.engineOil?.spec)}</div>
+                        <div class="text-white font-semibold mt-0.5">ความจุ: ${escapeHTML(car.engineOil?.capacity)}</div>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-slate-900 border border-sky-500/20">
+                        <div class="text-sky-400 font-bold">น้ำมันเกียร์ (${escapeHTML(car.transmission?.type)})</div>
+                        <div class="text-white font-semibold">สเปก: ${escapeHTML(car.transmission?.spec)}</div>
+                        <div class="text-slate-300 mt-0.5">ความจุ: ${escapeHTML(car.transmission?.capacity)}</div>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-slate-900 border border-emerald-500/20">
+                        <div class="text-emerald-400 font-bold">เฟืองท้าย / ทรานส์เฟอร์</div>
+                        <div class="text-slate-300">${escapeHTML(car.differential?.spec)}</div>
+                        <div class="text-slate-300 mt-0.5">${escapeHTML(car.differential?.capacity)}</div>
+                    </div>
+                `;
+                grid.appendChild(col);
+            });
+
+            if (compareList.length === 1) {
+                const slot = document.createElement("div");
+                slot.className = "border-2 border-dashed border-slate-800 rounded-xl p-6 flex flex-col items-center justify-center text-center text-slate-500";
+                slot.innerHTML = `<i class="fa-solid fa-circle-plus text-2xl mb-2 text-slate-600"></i><p class="text-sm text-slate-400">เลือกรถอีก 1 รุ่นเพื่อเปรียบเทียบ</p>`;
+                grid.appendChild(slot);
+            }
+        }
+
+        // =====================================================================
+        // ADD / EDIT / DELETE MODAL
+        // =====================================================================
+        function openAddModal() {
+            document.getElementById("modal-title").innerHTML = '<i class="fa-solid fa-plus-circle text-amber-400"></i> <span>เพิ่มข้อมูลรถยนต์รุ่นใหม่</span>';
+            document.getElementById("vehicle-form").reset();
+            document.getElementById("edit-id").value = "";
+            document.getElementById("vehicle-modal").classList.remove("hidden");
+        }
+
+        function openEditModal(id) {
+            const car = vehicles.find(v => v.id === id);
+            if (!car) return;
+
+            document.getElementById("modal-title").innerHTML = '<i class="fa-solid fa-pen-to-square text-amber-400"></i> <span>แก้ไขข้อมูลรถยนต์</span>';
+            document.getElementById("edit-id").value = car.id;
+            document.getElementById("f-region").value = car.region || "JP";
+            document.getElementById("f-brand").value = car.brand || "";
+            document.getElementById("f-model").value = car.model || "";
+            document.getElementById("f-gen").value = car.generation || "";
+            document.getElementById("f-years").value = car.years || "";
+            document.getElementById("f-engine").value = car.engine || "";
+            document.getElementById("f-fuel").value = car.fuel || "เบนซิน";
+
+            document.getElementById("f-eo-visc").value = car.engineOil?.viscosity || "";
+            document.getElementById("f-eo-spec").value = car.engineOil?.spec || "";
+            document.getElementById("f-eo-cap").value = car.engineOil?.capacity || "";
+            document.getElementById("f-eo-int").value = car.engineOil?.interval || "";
+
+            document.getElementById("f-tf-type").value = car.transmission?.type || "AT";
+            document.getElementById("f-tf-spec").value = car.transmission?.spec || "";
+            document.getElementById("f-tf-cap").value = car.transmission?.capacity || "";
+
+            document.getElementById("f-df-spec").value = car.differential?.spec || "";
+            document.getElementById("f-df-cap").value = car.differential?.capacity || "";
+            document.getElementById("f-notes").value = car.notes || "";
+
+            document.getElementById("vehicle-modal").classList.remove("hidden");
+        }
+
+        function closeVehicleModal() {
+            document.getElementById("vehicle-modal").classList.add("hidden");
+        }
+
+        function saveVehicleForm(e) {
+            e.preventDefault();
+            const editId = document.getElementById("edit-id").value;
+
+            const record = {
+                id: editId || "custom-" + Date.now(),
+                region: document.getElementById("f-region").value,
+                brand: document.getElementById("f-brand").value.trim(),
+                model: document.getElementById("f-model").value.trim(),
+                generation: document.getElementById("f-gen").value.trim(),
+                years: document.getElementById("f-years").value.trim(),
+                engine: document.getElementById("f-engine").value.trim(),
+                fuel: document.getElementById("f-fuel").value,
+                engineOil: {
+                    viscosity: document.getElementById("f-eo-visc").value.trim(),
+                    spec: document.getElementById("f-eo-spec").value.trim(),
+                    capacity: document.getElementById("f-eo-cap").value.trim(),
+                    interval: document.getElementById("f-eo-int").value.trim()
+                },
+                transmission: {
+                    type: document.getElementById("f-tf-type").value,
+                    spec: document.getElementById("f-tf-spec").value.trim(),
+                    capacity: document.getElementById("f-tf-cap").value.trim()
+                },
+                differential: {
+                    spec: document.getElementById("f-df-spec").value.trim() || "ไม่มี",
+                    capacity: document.getElementById("f-df-cap").value.trim() || "-"
+                },
+                notes: document.getElementById("f-notes").value.trim()
+            };
+
+            if (editId) {
+                const idx = vehicles.findIndex(v => v.id === editId);
+                if (idx > -1) vehicles[idx] = record;
+                showToast("บันทึกการแก้ไขข้อมูลแล้ว");
+            } else {
+                vehicles.unshift(record);
+                showToast("เพิ่มรุ่นรถใหม่เข้าสู่ระบบแล้ว");
+            }
+
+            saveVehiclesSafe();
+            refreshAllUI();
+            closeVehicleModal();
+        }
+
+        function deleteVehicle(id) {
+            const car = vehicles.find(v => v.id === id);
+            if (!car) return;
+            vehicles = vehicles.filter(v => v.id !== id);
+            compareList = compareList.filter(c => c !== id);
+            saveVehiclesSafe();
+            refreshAllUI();
+            showToast(`ลบ "${car.brand} ${car.model}" แล้ว`);
+        }
+
+        // =====================================================================
+        // PRINT SPEC SHEET
+        // =====================================================================
+        function openPrintModal(id) {
+            const car = vehicles.find(v => v.id === id);
+            if (!car) return;
+
+            document.getElementById("print-area").innerHTML = `
+                <div class="border-2 border-slate-800 rounded-xl p-5 space-y-4">
+                    <div class="flex justify-between items-start border-b-2 border-slate-800 pb-3">
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">AUTOFLUID GLOBAL SPEC SHEET</div>
+                            <h2 class="text-xl font-bold text-slate-900 mt-0.5">${escapeHTML(car.brand)} ${escapeHTML(car.model)}</h2>
+                            <p class="text-xs text-slate-700">${escapeHTML(car.generation)} • ปี ${escapeHTML(car.years)} • ${escapeHTML(car.engine)} (${escapeHTML(car.fuel)})</p>
+                        </div>
+                        <div class="text-right text-xs text-slate-500">
+                            <div>วันที่: ${new Date().toLocaleDateString("th-TH")}</div>
+                            <div class="font-mono mt-0.5">${escapeHTML(car.id)}</div>
+                        </div>
+                    </div>
+
+                    <div class="border border-slate-300 rounded-lg p-3.5 text-xs space-y-1">
+                        <div class="font-bold text-sm text-slate-900 mb-1">1. น้ำมันเครื่อง (Engine Oil)</div>
+                        <div>ความหนืด: <strong>${escapeHTML(car.engineOil?.viscosity)}</strong> | มาตรฐาน: <strong>${escapeHTML(car.engineOil?.spec)}</strong></div>
+                        <div>ความจุ: <strong>${escapeHTML(car.engineOil?.capacity)}</strong></div>
+                        <div>ระยะเปลี่ยนถ่าย: ${escapeHTML(car.engineOil?.interval)}</div>
+                    </div>
+
+                    <div class="border border-slate-300 rounded-lg p-3.5 text-xs space-y-1">
+                        <div class="font-bold text-sm text-slate-900 mb-1">2. น้ำมันเกียร์ (${escapeHTML(car.transmission?.type)})</div>
+                        <div>สเปก: <strong>${escapeHTML(car.transmission?.spec)}</strong></div>
+                        <div>ความจุ: <strong>${escapeHTML(car.transmission?.capacity)}</strong></div>
+                    </div>
+
+                    <div class="border border-slate-300 rounded-lg p-3.5 text-xs space-y-1">
+                        <div class="font-bold text-sm text-slate-900 mb-1">3. น้ำมันเฟืองท้าย & ทรานส์เฟอร์</div>
+                        <div>สเปก: <strong>${escapeHTML(car.differential?.spec)}</strong></div>
+                        <div>ความจุ: <strong>${escapeHTML(car.differential?.capacity)}</strong></div>
+                    </div>
+
+                    ${car.notes ? `<div class="bg-slate-100 border-l-4 border-slate-800 p-3 text-xs text-slate-800"><strong>หมายเหตุช่าง:</strong> ${escapeHTML(car.notes)}</div>` : ""}
+                </div>
+            `;
+            document.getElementById("print-modal").classList.remove("hidden");
+        }
+
+        function closePrintModal() {
+            document.getElementById("print-modal").classList.add("hidden");
+        }
+
+        // =====================================================================
+        // IMPORT / EXPORT CSV & JSON
+        // =====================================================================
+        function openDataModal() {
+            document.getElementById("import-status").classList.add("hidden");
+            document.getElementById("data-modal").classList.remove("hidden");
+        }
+
+        function closeDataModal() {
+            document.getElementById("data-modal").classList.add("hidden");
+        }
+
+        function triggerDownload(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadCSVTemplate() {
+            const BOM = "\uFEFF";
+            const headers = [
+                "ID", "Region", "Brand", "Model", "Generation", "Years", "Engine", "Fuel",
+                "EngineOil_Viscosity", "EngineOil_Spec", "EngineOil_Capacity", "EngineOil_Interval",
+                "Transmission_Type", "Transmission_Spec", "Transmission_Capacity",
+                "Differential_Spec", "Differential_Capacity", "Mechanic_Notes"
+            ];
+            const sample = [
+                "sample-1", "JP", "Toyota", "Yaris Ativ", "โฉม DNGA (2022-2026)", "2022-2026", "1.2 เบนซิน", "เบนซิน",
+                "0W-20", "API SP / ILSAC GF-6A", "3.4 ลิตร (รวมกรอง)", "ทุก 10,000 กม.",
+                "CVT", "Toyota CVT-FE", "ถ่ายปกติ 3.2 ลิตร",
+                "ไม่มี", "-", "เกียร์ D-CVT"
+            ].map(x => `"${x}"`).join(",");
+
+            triggerDownload(BOM + headers.join(",") + "\n" + sample + "\n", "autofluid_template.csv", "text/csv;charset=utf-8;");
+            showToast("ดาวน์โหลดไฟล์ต้นแบบ CSV แล้ว");
+        }
+
+        function exportCSV() {
+            const BOM = "\uFEFF";
+            const headers = [
+                "ID", "Region", "Brand", "Model", "Generation", "Years", "Engine", "Fuel",
+                "EngineOil_Viscosity", "EngineOil_Spec", "EngineOil_Capacity", "EngineOil_Interval",
+                "Transmission_Type", "Transmission_Spec", "Transmission_Capacity",
+                "Differential_Spec", "Differential_Capacity", "Mechanic_Notes"
+            ];
+            const rows = vehicles.map(v => [
+                v.id, v.region || "JP", v.brand, v.model, v.generation, v.years, v.engine, v.fuel,
+                v.engineOil?.viscosity || "", v.engineOil?.spec || "", v.engineOil?.capacity || "", v.engineOil?.interval || "",
+                v.transmission?.type || "", v.transmission?.spec || "", v.transmission?.capacity || "",
+                v.differential?.spec || "", v.differential?.capacity || "", v.notes || ""
+            ].map(f => `"${String(f).replace(/"/g, '""')}"`).join(","));
+
+            triggerDownload(BOM + headers.join(",") + "\n" + rows.join("\n"), `autofluid_global_${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8;");
+            showToast("ส่งออกไฟล์ CSV สำเร็จ");
+        }
+
+        function exportJSON() {
+            triggerDownload(JSON.stringify(vehicles, null, 2), `autofluid_global_${new Date().toISOString().slice(0, 10)}.json`, "application/json;charset=utf-8;");
+            showToast("ส่งออกไฟล์ JSON สำเร็จ");
+        }
+
+        function parseCSV(str) {
+            const arr = [];
+            let quote = false;
+            let r = 0, c = 0;
+            for (let i = 0; i < str.length; i++) {
+                const cc = str[i];
+                const nc = str[i + 1];
+                arr[r] = arr[r] || [];
+                arr[r][c] = arr[r][c] || "";
+                if (cc === '"' && quote && nc === '"') { arr[r][c] += cc; i++; continue; }
+                if (cc === '"') { quote = !quote; continue; }
+                if (cc === "," && !quote) { c++; continue; }
+                if (cc === "\r" && nc === "\n" && !quote) { r++; c = 0; i++; continue; }
+                if ((cc === "\n" || cc === "\r") && !quote) { r++; c = 0; continue; }
+                arr[r][c] += cc;
+            }
+            return arr;
+        }
+
+        function processImportFile() {
+            const input = document.getElementById("import-file-input");
+            const statusEl = document.getElementById("import-status");
+            if (!input.files || !input.files[0]) {
+                showToast("กรุณาเลือกไฟล์ CSV หรือ JSON ก่อน", true);
+                return;
+            }
+
+            const file = input.files[0];
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const text = ev.target.result;
+                try {
+                    let count = 0;
+                    if (file.name.toLowerCase().endsWith(".json")) {
+                        const arr = JSON.parse(text);
+                        if (!Array.isArray(arr)) throw new Error("JSON ต้องเป็น Array");
+                        arr.forEach(item => {
+                            if (item.brand && item.model && item.engineOil) {
+                                item.id = item.id || ("imp-" + Date.now() + Math.random().toString(36).slice(2, 6));
+                                item.region = item.region || "JP";
+                                const idx = vehicles.findIndex(v => v.id === item.id);
+                                if (idx > -1) vehicles[idx] = item;
+                                else vehicles.unshift(item);
+                                count++;
+                            }
+                        });
+                    } else if (file.name.toLowerCase().endsWith(".csv")) {
+                        const rows = parseCSV(text);
+                        for (let i = 1; i < rows.length; i++) {
+                            const cols = rows[i];
+                            if (cols.length >= 15 && cols[2] && cols[3]) {
+                                const rec = {
+                                    id: cols[0] || ("csv-" + Date.now() + "-" + i),
+                                    region: cols[1] || "JP",
+                                    brand: cols[2].trim(),
+                                    model: cols[3].trim(),
+                                    generation: (cols[4] || "-").trim(),
+                                    years: (cols[5] || "-").trim(),
+                                    engine: (cols[6] || "-").trim(),
+                                    fuel: (cols[7] || "เบนซิน").trim(),
+                                    engineOil: {
+                                        viscosity: (cols[8] || "-").trim(),
+                                        spec: (cols[9] || "-").trim(),
+                                        capacity: (cols[10] || "-").trim(),
+                                        interval: (cols[11] || "ทุก 10,000 กม.").trim()
+                                    },
+                                    transmission: {
+                                        type: (cols[12] || "AT").trim(),
+                                        spec: (cols[13] || "-").trim(),
+                                        capacity: (cols[14] || "-").trim()
+                                    },
+                                    differential: {
+                                        spec: (cols[15] || "ไม่มี").trim(),
+                                        capacity: (cols[16] || "-").trim()
+                                    },
+                                    notes: (cols[17] || "").trim()
+                                };
+                                const idx = vehicles.findIndex(v => v.id === rec.id);
+                                if (idx > -1) vehicles[idx] = rec;
+                                else vehicles.unshift(rec);
+                                count++;
+                            }
+                        }
+                    } else {
+                        throw new Error("รองรับเฉพาะไฟล์ .csv และ .json");
+                    }
+
+                    saveVehiclesSafe();
+                    refreshAllUI();
+                    statusEl.textContent = `นำเข้าสำเร็จ ${count} รายการ`;
+                    statusEl.className = "text-xs text-emerald-400 font-medium";
+                    statusEl.classList.remove("hidden");
+                    showToast(`นำเข้าข้อมูลสำเร็จ ${count} รายการ`);
+                } catch (err) {
+                    statusEl.textContent = `ผิดพลาด: ${err.message}`;
+                    statusEl.className = "text-xs text-rose-400 font-medium";
+                    statusEl.classList.remove("hidden");
+                    showToast("นำเข้าข้อมูลไม่สำเร็จ", true);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Start immediately on DOM ready / window load
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
