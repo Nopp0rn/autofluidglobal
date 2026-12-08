@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="app-build" content="2026.12.08.2" />
+<meta name="app-build" content="2026.12.08.3" />
 <meta name="theme-color" content="#D7141A" />
 <title>Cockpit AutoFluid — สเปกน้ำมันและของเหลวรถยนต์</title>
 <style>
@@ -98,6 +98,9 @@
   .chk { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 600; margin: 0; color: var(--ink); cursor: pointer; }
   .chk input { width: 18px; height: 18px; accent-color: var(--brand); }
 
+  .car-img { height: 150px; margin: -14px -14px 0; border-radius: 8px 8px 0 0; background: #EDEDF0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60' fill='none' stroke='%23B9B9C2' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 40V32l10-4 14-14h42l16 14h14c4 0 6 3 6 6v6'/%3E%3Cpath d='M10 40h12M44 40h34M100 40h10'/%3E%3Ccircle cx='33' cy='42' r='8'/%3E%3Ccircle cx='89' cy='42' r='8'/%3E%3C/svg%3E") no-repeat center / 90px; position: relative; }
+  .car-img.has { background-size: cover; background-position: center; }
+  .car-img.has::after { content: "ภาพประกอบ: Wikipedia"; position: absolute; right: 8px; bottom: 6px; font-size: .65rem; color: #fff; background: rgba(0,0,0,.45); padding: 1px 7px; border-radius: 999px; }
   .row-card { grid-column: 1 / -1; background: #fff; border: 1px solid var(--line); border-left: 4px solid #B9B9C2; border-radius: 10px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .row-card h3 { margin: 0; font-size: 1rem; }
   .row-card .meta { font-size: .8rem; color: var(--muted); margin: 2px 0 0; }
@@ -194,8 +197,6 @@
     </div>
   </section>
 
-  <div class="data-status" id="dataStatus"></div>
-  <div id="hintBox"></div>
   <section class="results" id="results" aria-live="polite"></section>
 
   <nav class="pager">
@@ -753,12 +754,72 @@ function computeResults() {
   return items;
 }
 const regionLabel = { JP: "ญี่ปุ่น", US: "อเมริกา", EU: "ยุโรป", CN: "จีน", KR: "เกาหลี", OTHER: "อื่น ๆ" };
+/* ---------- ภาพรถ (Wikipedia, โหลดเมื่อเลื่อนมาถึง + แคชในเครื่อง) ---------- */
+const IMG_KEY = "af_img_v1";
+let imgCache = null, imgActive = 0, imgObs = null;
+const imgQueue = [];
+function imgCacheLoad() { if (!imgCache) { try { imgCache = JSON.parse(LS.get(IMG_KEY) || "{}"); } catch (e) { imgCache = {}; } } return imgCache; }
+function imgCacheSave() {
+  const c = imgCacheLoad(), ks = Object.keys(c);
+  if (ks.length > 500) ks.slice(0, ks.length - 500).forEach(k => delete c[k]);
+  LS.set(IMG_KEY, JSON.stringify(c));
+}
+function carQuery(v) {
+  const mk = String(v.make || "").split("/")[0].split("(")[0].trim();
+  const md = String(v.model || "").split("/")[0].replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+  return { mk, md };
+}
+function applyImg(el, url) {
+  if (!url || !el.isConnected) return;
+  const im = new Image();
+  im.onload = () => { el.style.backgroundImage = 'url("' + url + '")'; el.classList.add("has"); };
+  im.src = url;
+}
+async function fetchCarImg(mk, md) {
+  const u = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=0&gsrlimit=4&prop=pageimages&piprop=thumbnail&pithumbsize=520&gsrsearch=" + encodeURIComponent(mk + " " + md + " automobile");
+  const r = await fetch(u);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const j = await r.json();
+  const pages = Object.values((j.query && j.query.pages) || {}).sort((a, b) => a.index - b.index);
+  const words = md.split(" "), generic = ["model", "series", "class", "type", "new"];
+  const cands = [norm(md)];
+  if (words.length > 1 && words[0].length >= 4 && !generic.includes(words[0].toLowerCase())) cands.push(norm(words[0]));
+  const nk = norm(mk);
+  for (const p of pages) {
+    const tt = norm(p.title);
+    if (p.thumbnail && p.thumbnail.source && cands.some(c => c && tt.includes(c)) && (nk.length < 3 || tt.includes(nk))) return p.thumbnail.source;
+  }
+  return null;
+}
+function pumpImgs() {
+  while (imgActive < 3 && imgQueue.length) {
+    const job = imgQueue.shift(); imgActive++;
+    fetchCarImg(job.mk, job.md).then(u => { imgCacheLoad()[job.key] = { t: Date.now(), u: u || null }; imgCacheSave(); applyImg(job.el, u); })
+      .catch(() => {}).finally(() => { imgActive--; pumpImgs(); });
+  }
+}
+function loadImgFor(el) {
+  const mk = el.dataset.mk, md = el.dataset.md;
+  if (!mk || !md) return;
+  const key = norm(mk) + "|" + norm(md), c = imgCacheLoad()[key];
+  if (c && Date.now() - c.t < (c.u ? 30 : 3) * 864e5) { applyImg(el, c.u); return; }
+  imgQueue.push({ el, mk, md, key }); pumpImgs();
+}
+function observeImages() {
+  const els = document.querySelectorAll(".car-img[data-mk]");
+  if (imgObs) imgObs.disconnect();
+  if (!("IntersectionObserver" in window)) { els.forEach(loadImgFor); return; }
+  imgObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { imgObs.unobserve(e.target); loadImgFor(e.target); } }), { rootMargin: "200px" });
+  els.forEach(el => imgObs.observe(el));
+}
 function specCard(v) {
   const ver = (v.verified || "N") === "Y";
   const chk = state.compare.includes(v.id) ? "checked" : "";
   const row = (k, s, c) => `<div class="fluid"><span class="k">${k}</span><span class="v">${esc(s || "—")}${c ? `<span class="c">ความจุ ${esc(c)}</span>` : ""}</span></div>`;
   const edited = v._src === "custom" ? "รายการของฉัน" : v._edited ? "แก้ไขแล้ว" : "";
+  const cq = carQuery(v);
   return `<article class="card" data-id="${esc(v.id)}">
+    <div class="car-img" data-mk="${esc(cq.mk)}" data-md="${esc(cq.md)}" role="img" aria-label="ภาพประกอบ ${esc(v.make)} ${esc(v.model)}"></div>
     <div class="card-top">
       <div><h3>${esc(v.make)} ${esc(v.model)}</h3><p class="gen">${[v.generation ? esc(v.generation) : "", v.years ? "<b>" + esc(v.years) + "</b>" : "", esc(regionLabel[v.region] || "")].filter(Boolean).join(" · ")}</p></div>
       <span class="pill ${ver ? "pill-ok" : "pill-no"}">${ver ? "ตรวจสอบแล้ว" : "รอตรวจสอบ"}</span>
@@ -797,27 +858,16 @@ function render() {
   if (state.page > pages) state.page = pages;
   const slice = items.slice((state.page - 1) * size, state.page * size);
   const specN = items.filter(i => i.kind === "spec").length;
-  $("resultSummary").innerHTML = `พบ <b>${items.length.toLocaleString()}</b> รายการ` + (items.length ? ` <span class="meta">(มีสเปกน้ำมัน ${specN.toLocaleString()} · ยังไม่มีสเปก ${(items.length - specN).toLocaleString()})</span>` : "");
+  $("resultSummary").innerHTML = `พบ <b>${items.length.toLocaleString()}</b> รายการ` + (state.vpic.status === "loading" && state.vpic.busyMsg ? ` <span class="meta">· กำลังโหลดรายการรุ่นออนไลน์…</span>` : "");
   $("pageInfo").textContent = `หน้า ${state.page}/${pages}`;
   $("prevBtn").disabled = state.page <= 1; $("nextBtn").disabled = state.page >= pages;
   $("results").innerHTML = slice.length ? slice.map(i => i.kind === "spec" ? specCard(i.v) : catRow(i.e)).join("") :
     `<div class="empty"><p style="margin:0 0 10px;"><b>ไม่พบรายการตามเงื่อนไข</b></p><p class="meta" style="margin:0 0 12px;">ลองลดตัวกรอง หรือเพิ่มรุ่นนี้พร้อมสเปกเอง</p><button class="btn btn-primary btn-sm" data-act="open-add">+ เพิ่มรุ่นรถ</button></div>`;
   renderCompareBar();
-  renderHint();
+  observeImages();
 }
-function renderHint() {
-  const csvOk = Object.values(state.sources).some(s => s.status === "ok");
-  const needHint = !csvOk && state.sources && Object.keys(state.sources).length && !state.vpic.makesLoaded;
-  $("hintBox").innerHTML = needHint ? `<div class="hint">ยังไม่พบฐานข้อมูลรถทั่วโลก — วางไฟล์ CSV (เช่น <code>2_models_by_year.csv</code>) ไว้ในโฟลเดอร์ <code>data/</code> ข้าง index.html หรือออนไลน์เพื่อดึงจาก NHTSA อัตโนมัติ (ดูที่ปุ่ม “แหล่งข้อมูล”)</div>` : "";
-}
-function renderDataStatus() {
-  rebuildList();
-  const makes = new Set(state.catalog.makes.keys()); state.vehicles.forEach(v => makes.add(normMake(v.make)));
-  const csv = Object.values(state.sources).filter(s => s.status === "ok").length;
-  const vs = state.vpic.status;
-  const vtxt = vs === "ok" ? "ออนไลน์ NHTSA: พร้อม" : vs === "loading" ? (state.vpic.busyMsg || "ออนไลน์ NHTSA: กำลังโหลด…") : vs === "error" ? "ออนไลน์ NHTSA: ไม่สำเร็จ" : "ออนไลน์ NHTSA: —";
-  $("dataStatus").innerHTML = `<span>${makes.size.toLocaleString()} ยี่ห้อ</span><span>${(state.list.length + state.vehicles.length).toLocaleString()} รุ่นในฐานข้อมูล</span><span>สเปกน้ำมัน ${state.vehicles.length} รายการ</span><span>ไฟล์ CSV ${csv}/${CSV_SOURCES.length}</span><span>${vtxt}</span>`;
-}
+function renderHint() {}
+function renderDataStatus() { rebuildList(); }
 function syncCompareBoxes() {
   document.querySelectorAll('input[data-act="compare"]').forEach(c => { c.checked = state.compare.includes(c.dataset.id); });
 }
